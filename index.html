@@ -88,6 +88,11 @@ tbody tr:nth-child(even){background:var(--head2)}
 .mctl{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:4px}
 .mctl button{width:36px;height:36px;border:0;border-radius:4px;background:#fff;color:#16130C;font:700 20px/1 "Noto Sans",sans-serif;cursor:pointer;box-shadow:0 1px 5px rgba(0,0,0,.5)}
 .mctl button:hover{background:#F0E6B8}
+.ugrid{display:grid;grid-template-columns:1fr 1.4fr 1.4fr;gap:12px}.ugrid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+@media(max-width:520px){.ugrid,.ugrid2{grid-template-columns:1fr}}
+#udlg input[type=text],#udlg input[type=password],#udlg input[type=file]{display:block;width:100%;box-sizing:border-box;margin-top:4px;font:inherit;font-weight:400;color:var(--tx);background:var(--surf);border:1px solid var(--line);border-radius:3px;padding:8px}
+#udlg input[readonly]{background:var(--bg);color:var(--mut);cursor:not-allowed}
+#udlg select{height:auto}
 #mapcard:fullscreen{background:var(--bg);padding:12px;overflow:auto;display:flex;flex-direction:column;box-sizing:border-box;width:100vw;height:100vh}
 #mapcard:fullscreen #mwrap{flex:1;min-height:0}
 #mapcard:fullscreen #map{height:100%!important}
@@ -163,9 +168,9 @@ footer .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-con
 <p class="note" id="mmsg"></p><div style="overflow:auto;max-height:78vh;text-align:center"><img id="mimg" alt="Range map" style="max-width:100%;max-height:74vh;object-fit:contain;cursor:zoom-in"></div><p class="note" style="margin:6px 0 0">Click the map to zoom in or out.</p>
 </dialog>
 <dialog id="udlg" style="background:var(--surf);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:18px;width:min(560px,94vw)">
-<h2 class="sec" style="margin-bottom:6px">Upload database</h2><p class="note" style="margin:0 0 12px">The year, month and date are today’s and cannot be changed. Pick the zip file (up to 500 MB). Keep this page open until it says “Saved”. The file is saved in Google Drive, in the folder <b>mstripe_backup_data</b>, inside a sub folder named like “November 2026”.</p>
-<div class="fgrid"><label class="f">Year<input type="number" id="u_year" readonly></label><label class="f">Month<select id="u_month" disabled></select></label><label class="f">Date<input type="text" id="u_date" readonly></label></div>
-<div class="fgrid" style="margin-top:10px"><label class="f">Zip file<input type="file" id="u_file" accept=".zip,application/zip,application/x-zip-compressed"></label><label class="f">Upload password<input type="password" id="u_key" autocomplete="off"></label></div>
+<h2 class="sec" style="margin-bottom:6px">Upload database</h2><p class="note" style="margin:0 0 12px">The year and date are today’s and are locked. Choose the month. Then pick the zip file (up to 500 MB). Keep this page open until it says “Saved”. The file is saved in Google Drive, in the folder <b>mstripe_backup_data</b>, inside a sub folder named like “November 2026”.</p>
+<div class="ugrid"><label class="f">Year (locked)<input type="text" id="u_year" readonly tabindex="-1"></label><label class="f">Month<select id="u_month"></select></label><label class="f">Date (locked)<input type="text" id="u_date" readonly tabindex="-1"></label></div>
+<div class="ugrid2"><label class="f">Zip file<input type="file" id="u_file" accept=".zip,application/zip,application/x-zip-compressed"></label><label class="f">Upload password<input type="password" id="u_key" autocomplete="off"></label></div>
 <p class="note" id="u_dest" style="margin:10px 0 0"></p>
 <div id="u_dup" hidden style="margin:12px 0;padding:10px;border:1px solid var(--gold);border-radius:6px"><b id="u_dupt"></b><div class="seg" style="margin-top:8px"><button class="btn" id="u_ow">Overwrite</button><button class="btn alt" id="u_cn">Cancel</button></div></div>
 <progress id="u_pr" value="0" max="100" hidden style="width:100%;margin-top:10px"></progress><p id="u_msg" style="margin:8px 0;font-weight:600" role="status"></p>
@@ -512,7 +517,7 @@ async function loadMaps(){try{if(!KML_PROXY)throw new Error("no Apps Script addr
 const st=$("#status");st.textContent="Connecting to Google Sheet…";
 render();
 /* ---- Live sync with Google Sheet ---- */
-const BUILD="v39 · 18 Nov 2026",SHEET_ID="1TYnTFCx0BiQYlaupeiTu2tK5TpNIPA4FTTgSgzCbVHA",GID="0",REFRESH_HOURS=24;
+const BUILD="v40 · 18 Nov 2026",SHEET_ID="1TYnTFCx0BiQYlaupeiTu2tK5TpNIPA4FTTgSgzCbVHA",GID="0",REFRESH_HOURS=24;
 const PUB_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vT_-qn3XCA-eJkPGThRZBns84mn5w7kHoFeOkAXJ4DUS04hDfHwBn1fZ-l39aXnFDKVG4xBBogIW4So/pub?output=csv";
 const SOURCES=[["published link",PUB_URL],["sheet export","https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/export?format=csv&gid="+GID],["sheet query","https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq?tqx=out:csv&headers=1&gid="+GID]].filter(s=>s[1]);
 let busy=false,loaded=false;
@@ -541,16 +546,16 @@ sync();setInterval(sync,REFRESH_HOURS*3600000);
 /* ---- Upload database: month + year + zip file -> Google Drive (through the Apps Script address) ---- */
 (function(){const dlg=$("#udlg"),ye=$("#u_year"),mo=$("#u_month"),fi=$("#u_file"),ke=$("#u_key"),msg=$("#u_msg"),pr=$("#u_pr"),dup=$("#u_dup");let busy=false,askRes=null;
 mo.innerHTML=MN.map((m,i)=>`<option value="${i}">${m}</option>`).join("");
-const dest=()=>{const y=+ye.value,m=+mo.value;$("#u_dest").textContent=y>=2026?"Saved to: mstripe_backup_data / "+MN[m]+" "+y:""};
+const dest=()=>{const y=+ye.value,m=+mo.value;$("#u_dest").textContent=y?"Saved to: mstripe_backup_data / "+MN[m]+" "+y:""};
 ye.oninput=mo.onchange=dest;
-$("#navup").onclick=e=>{e.preventDefault();const d=new Date(),p2=n=>String(n).padStart(2,"0");ye.value=d.getFullYear();mo.value=d.getMonth();$("#u_date").value=p2(d.getDate())+"/"+p2(d.getMonth()+1)+"/"+d.getFullYear();try{ke.value=sessionStorage.getItem("upkey")||""}catch(x){}fi.value="";msg.textContent="";msg.style.color="";pr.hidden=true;dup.hidden=true;dest();dlg.showModal()};
+$("#navup").onclick=e=>{e.preventDefault();const d=new Date(),p2=n=>String(n).padStart(2,"0");ye.value=d.getFullYear();mo.value=d.getMonth();$("#u_date").value=p2(d.getDate())+"/"+p2(d.getMonth()+1)+"/"+d.getFullYear();try{ke.value=sessionStorage.getItem("upkey")||""}catch(x){}fi.value="";msg.textContent="";msg.style.color="";pr.hidden=true;dup.hidden=true;dest();dlg.showModal();mo.focus()};
 $("#u_x").onclick=()=>{if(busy&&!confirm("An upload is running. Close anyway?"))return;dlg.close()};
 const post=async o=>{const r=await fetch(KML_PROXY,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)}),t=await r.text();let j;try{j=JSON.parse(t)}catch(x){throw new Error("Unexpected reply from Google. Update the Apps Script with the latest kml_proxy.gs and deploy a new version.")}if(!j.ok)throw new Error(j.error||"Upload failed");return j};
 const b64=blob=>new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(",")[1]||"");fr.onerror=()=>no(new Error("Could not read the file"));fr.readAsDataURL(blob)});
 const ask=name=>new Promise(ok=>{askRes=ok;$("#u_dupt").textContent="A file named “"+name+"” is already in this month’s folder. Overwrite it with the new file, or cancel?";dup.hidden=false});
 const pick=v=>()=>{dup.hidden=true;if(askRes){const f=askRes;askRes=null;f(v)}};$("#u_ow").onclick=pick("overwrite");$("#u_cn").onclick=pick("");
 const err=t=>{msg.style.color="var(--rust)";msg.textContent=t};
-$("#u_go").onclick=async()=>{if(busy)return;msg.style.color="";const dn=new Date(),y=dn.getFullYear(),m=dn.getMonth(),dtx=$("#u_date").value,f=fi.files[0],key=ke.value;
+$("#u_go").onclick=async()=>{if(busy)return;msg.style.color="";const dn=new Date(),y=dn.getFullYear(),m=+mo.value,dtx=$("#u_date").value,f=fi.files[0],key=ke.value;
 if(!f){err("Choose a zip file with Browse.");return}if(!/\.zip$/i.test(f.name)){err("Only .zip files can be uploaded.");return}if(!f.size){err("The file is empty.");return}if(f.size>524288000){err("The file is larger than 500 MB.");return}if(!key){err("Enter the upload password.");return}if(!KML_PROXY){err("The Apps Script address is not set in this page.");return}
 try{sessionStorage.setItem("upkey",key)}catch(x){}
 busy=true;$("#u_go").disabled=true;pr.hidden=false;pr.value=0;const folder=MN[m]+" "+y;
