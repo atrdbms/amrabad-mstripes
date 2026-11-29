@@ -174,8 +174,9 @@ footer .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-con
 <label class="f" style="margin-top:10px">Name for the file<input type="text" id="u_name" maxlength="80" placeholder="Example: Patrol data (leave blank to use the file’s own name)" autocomplete="off"></label>
 <p class="note" id="u_dest" style="margin:10px 0 0"></p>
 <div id="u_dup" hidden style="margin:12px 0;padding:10px;border:1px solid var(--gold);border-radius:6px"><b id="u_dupt"></b><div class="seg" style="margin-top:8px"><button class="btn" id="u_ow">Overwrite</button><button class="btn alt" id="u_cn">Cancel</button></div></div>
+<div id="u_list" class="note" style="margin-top:8px"></div>
 <progress id="u_pr" value="0" max="100" hidden style="width:100%;margin-top:10px"></progress><p id="u_msg" style="margin:8px 0;font-weight:600" role="status"></p>
-<div class="seg"><button class="btn" id="u_go">Upload</button><button class="btn alt" id="u_x">Close</button></div>
+<div class="seg"><button class="btn" id="u_go">Upload</button><button class="btn alt" id="u_ls">Show files in this month’s folder</button><button class="btn alt" id="u_x">Close</button></div>
 </dialog>
 <dialog id="rdlg" style="background:var(--surf);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:18px;width:min(860px,94vw)">
 <h2 class="sec" style="margin-bottom:6px">Generate report</h2><p class="note" style="margin:0 0 12px">Choose the filters for the report (leave “All” for everything), then pick the file you want.</p>
@@ -518,7 +519,7 @@ async function loadMaps(){try{if(!KML_PROXY)throw new Error("no Apps Script addr
 const st=$("#status");st.textContent="Connecting to Google Sheet…";
 render();
 /* ---- Live sync with Google Sheet ---- */
-const BUILD="v42 · 18 Nov 2026",SHEET_ID="1TYnTFCx0BiQYlaupeiTu2tK5TpNIPA4FTTgSgzCbVHA",GID="0",REFRESH_HOURS=24;
+const BUILD="v43 · 18 Nov 2026",SHEET_ID="1TYnTFCx0BiQYlaupeiTu2tK5TpNIPA4FTTgSgzCbVHA",GID="0",REFRESH_HOURS=24;
 const PUB_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vT_-qn3XCA-eJkPGThRZBns84mn5w7kHoFeOkAXJ4DUS04hDfHwBn1fZ-l39aXnFDKVG4xBBogIW4So/pub?output=csv";
 const SOURCES=[["published link",PUB_URL],["sheet export","https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/export?format=csv&gid="+GID],["sheet query","https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq?tqx=out:csv&headers=1&gid="+GID]].filter(s=>s[1]);
 let busy=false,loaded=false;
@@ -551,12 +552,14 @@ const fin=()=>{const f=fi.files[0],dt=($("#u_date").value||"").replace(/\//g,"-"
 const dest=()=>{const y=+ye.value,m=+mo.value,n=fin();$("#u_dest").textContent=y?"Saved to: mstripe_backup_data / "+MN[m]+" "+y+(n?" / "+n:""):""};
 $("#u_name").oninput=dest;fi.onchange=dest;
 ye.oninput=mo.onchange=dest;
-$("#navup").onclick=e=>{e.preventDefault();const d=new Date(),p2=n=>String(n).padStart(2,"0");ye.value=d.getFullYear();mo.value=d.getMonth();$("#u_date").value=p2(d.getDate())+"/"+p2(d.getMonth()+1)+"/"+d.getFullYear();try{ke.value=sessionStorage.getItem("upkey")||""}catch(x){}fi.value="";$("#u_name").value="";msg.textContent="";msg.style.color="";pr.hidden=true;dup.hidden=true;dest();dlg.showModal();mo.focus()};
+$("#navup").onclick=e=>{e.preventDefault();const d=new Date(),p2=n=>String(n).padStart(2,"0");ye.value=d.getFullYear();mo.value=d.getMonth();$("#u_date").value=p2(d.getDate())+"/"+p2(d.getMonth()+1)+"/"+d.getFullYear();try{ke.value=sessionStorage.getItem("upkey")||""}catch(x){}fi.value="";$("#u_name").value="";msg.textContent="";$("#u_list").textContent="";msg.style.color="";pr.hidden=true;dup.hidden=true;dest();dlg.showModal();mo.focus()};
 $("#u_x").onclick=()=>{if(busy&&!confirm("An upload is running. Close anyway?"))return;dlg.close()};
 const post=async o=>{const r=await fetch(KML_PROXY,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)}),t=await r.text();let j;try{j=JSON.parse(t)}catch(x){throw new Error("Unexpected reply from Google. Update the Apps Script with the latest kml_proxy.gs and deploy a new version.")}if(!j.ok)throw new Error(j.error||"Upload failed");return j};
 const b64=blob=>new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(",")[1]||"");fr.onerror=()=>no(new Error("Could not read the file"));fr.readAsDataURL(blob)});
 const ask=name=>new Promise(ok=>{askRes=ok;$("#u_dupt").textContent="A file named “"+name+"” is already in this month’s folder. Overwrite it with the new file, or cancel?";dup.hidden=false});
 const pick=v=>()=>{dup.hidden=true;if(askRes){const f=askRes;askRes=null;f(v)}};$("#u_ow").onclick=pick("overwrite");$("#u_cn").onclick=pick("");
+$("#u_ls").onclick=async()=>{const key=ke.value,L=$("#u_list");if(!key){err("Enter the upload password.");return}msg.style.color="";L.textContent="Reading the Drive folder…";
+try{const r=await post({a:"list",key,folder:MN[+mo.value]+" "+ye.value});L.innerHTML=(r.exists?"Folder “"+esc(MN[+mo.value]+" "+ye.value)+"” has "+r.files.length+" file(s)"+(r.folderUrl?' · <a href="'+esc(r.folderUrl)+'" target="_blank" rel="noopener">Open folder</a>':"")+(r.account?" · saved by account "+esc(r.account):"")+":<br>"+(r.files.map(f=>esc(f.n)+" · "+(f.size/1048576).toFixed(2)+" MB · "+esc(f.d)+(f.url?' · <a href="'+esc(f.url)+'" target="_blank" rel="noopener">open</a>':"")).join("<br>")||"(empty)"):"No folder for this month yet.")}catch(x){L.textContent="";err("Could not read the folder: "+x.message)}};
 const err=t=>{msg.style.color="var(--rust)";msg.textContent=t};
 $("#u_go").onclick=async()=>{if(busy)return;msg.style.color="";const dn=new Date(),y=dn.getFullYear(),m=+mo.value,dtx=$("#u_date").value,f=fi.files[0],key=ke.value;
 if(!f){err("Choose a zip file with Browse.");return}if(!/\.zip$/i.test(f.name)){err("Only .zip files can be uploaded.");return}if(!f.size){err("The file is empty.");return}if(f.size>524288000){err("The file is larger than 500 MB.");return}if(!key){err("Enter the upload password.");return}if(!KML_PROXY){err("The Apps Script address is not set in this page.");return}
@@ -567,7 +570,7 @@ if(c.exists){mode=await ask(c.name);if(!mode){msg.textContent="Upload cancelled.
 const s=await post({a:"start",key,folder,name:nm,size:f.size,mode,date:dtx}),CH=4194304;let off=0,res=null;
 while(off<f.size){const end=Math.min(f.size,off+CH),data=await b64(f.slice(off,end));let t=0;for(;;){try{res=await post({a:"chunk",key,id:s.id,start:off,data});break}catch(x){if(++t>=3)throw x;await new Promise(r=>setTimeout(r,1500*t))}}off=end;pr.value=Math.round(off/f.size*100);msg.textContent="Uploading… "+pr.value+"% ("+(off/1048576).toFixed(1)+" of "+(f.size/1048576).toFixed(1)+" MB)"}
 if(!res||!res.done)throw new Error("Upload did not finish. Please try again.");
-msg.style.color="var(--fg)";msg.innerHTML="Saved to Google Drive: mstripe_backup_data / "+esc(folder)+" / "+esc(res.name)+(res.size?" ("+(res.size/1048576).toFixed(2)+" MB, size checked)":"")+(res.url?' · <a href="'+esc(res.url)+'" target="_blank" rel="noopener">Open in Drive</a>':"")}
+msg.style.color="var(--fg)";msg.innerHTML="Saved to Google Drive: mstripe_backup_data / "+esc(folder)+" / "+esc(res.name)+(res.size?" ("+(res.size/1048576).toFixed(2)+" MB, size checked)":"")+(res.url?' · <a href="'+esc(res.url)+'" target="_blank" rel="noopener">Open file</a>':"")+(res.folderUrl?' · <a href="'+esc(res.folderUrl)+'" target="_blank" rel="noopener">Open folder</a>':"")+(res.account?" · saved by "+esc(res.account):"")}
 catch(x){err("Upload stopped: "+x.message)}
 finally{busy=false;$("#u_go").disabled=false;dup.hidden=true;askRes=null}};
 })();
