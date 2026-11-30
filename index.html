@@ -377,7 +377,7 @@ let tp=0,ts=0,tk=0;$("#ob").innerHTML=OL.map((e,i)=>{tp+=e.p;ts+=e.s;tk+=e.km;re
 if(OFF){if(OL.some(e=>e.k==OFF))showOfficer(false);else{OFF=null;$("#od").innerHTML=""}}}
 function genReport(K){const b=offBuild(K);if(!b)return;const w=window.open("","_blank");if(!w){alert("Please allow pop-ups for this page to generate the report.");return}
 const fl=F.map(([k,l])=>val(k)?l+": "+val(k):"").filter(Boolean).join(" | ")||"None (all records)",im=[...document.querySelectorAll("header.gov img")].slice(0,2).map(i=>`<img src="${i.src}" style="width:64px;height:64px;object-fit:contain">`).join(""),
-css=document.querySelector("style").textContent;
+css=pageCss();
 w.document.write(`<!doctype html><html data-theme="light"><head><meta charset="utf-8"><meta name="color-scheme" content="light"><title>Officer report – ${esc(b.e.name)}</title><style>${css}
 body{background:#fff;color:#16130C;margin:0;padding:18px 24px}.tw{max-height:none!important;overflow:visible!important}.card{border:0!important;padding:0!important;margin-top:8px!important}button{display:none!important}.rh{display:flex;align-items:center;gap:14px;border-bottom:3px solid #DAB015;padding-bottom:10px;margin-bottom:10px}.rh h1{font-size:1.25rem;margin:0;color:#11452D}.rh p{margin:2px 0;font-size:.85rem}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media print{body{padding:0}.card h3{break-after:avoid}tr{break-inside:avoid}}</style></head><body>
 <div class="rh">${im}<div><h1>MStripes Field Monitoring Database</h1><p>Amrabad Tiger Reserve · Telangana Forest Department</p><p><b>Officer-wise report</b> · Generated ${new Date().toLocaleString("en-IN")}</p><p>Filters applied: ${esc(fl)}</p></div></div>${b.h}
@@ -442,7 +442,7 @@ let tp=0,tk=0,ts=0;const orows=L.map((e,i)=>{tp+=e.p;tk+=e.km;ts+=e.s;return{c:[
 const ym={};P.forEach(r=>{const k=(r.year||"")+" "+(MN[r.mi-1]||"");(ym[k]=ym[k]||{p:0,km:0,s:0,d:new Set()}).p++;ym[k].km+=r.dist;ym[k].d.add(dkey(r)||r.date)});S.forEach(r=>{const k=(r.year||"")+" "+(MN[r.mi-1]||"");(ym[k]=ym[k]||{p:0,km:0,s:0,d:new Set()}).s++});
 const mk=Object.keys(ym).sort((a,b)=>{const f=k=>{const[y,mo]=k.split(" ");return(y||"0")+String(MN.indexOf(mo)+1).padStart(2,"0")};return f(a)<f(b)?-1:1});
 const bt={};P.forEach(r=>{(bt[r.beat]=bt[r.beat]||{p:0,km:0,s:0,d:new Set()}).p++;bt[r.beat].km+=r.dist;bt[r.beat].d.add(dkey(r)||r.date)});S.forEach(r=>{(bt[r.beat]=bt[r.beat]||{p:0,km:0,s:0,d:new Set()}).s++});
-const im=[...document.querySelectorAll("header.gov img")].slice(0,2).map(i=>`<img src="${i.src}" style="width:64px;height:64px;object-fit:contain">`).join(""),css=document.querySelector("style").textContent;
+const im=[...document.querySelectorAll("header.gov img")].slice(0,2).map(i=>`<img src="${i.src}" style="width:64px;height:64px;object-fit:contain">`).join(""),css=pageCss();
 const body=`<div class="kp"><div><b>${P.length.toLocaleString()}</b><span>Patrols</span></div><div><b>${km.toLocaleString(undefined,{maximumFractionDigits:1})}</b><span>Kilometres walked</span></div><div><b>${pdays(P).toLocaleString()}</b><span>No of days patrolled</span></div><div><b>${S.length.toLocaleString()}</b><span>Observations</span></div><div><b>${tg.toLocaleString()}</b><span>Tiger signs</span></div><div><b>${L.length}</b><span>Officers</span></div></div>
 <h3>Officer-wise report</h3>${gt(["Sl.No","District","Division","Range","Name with designation","Total Patrols count","No of days patrolled","Total Patrolled in Km","No. of observations"],orows,[5,6,7,8])}
 <h3>Charts</h3><div class="two"><div><h4 style="margin:4px 0">Distance walked per month (km)</h4>${svgCols(mk.map(mlab),mk.map(k=>ym[k].km),"#11452D")}</div><div><h4 style="margin:4px 0">Wildlife observations per month</h4>${svgCols(mk.map(mlab),mk.map(k=>ym[k].s),"#B4452A")}</div></div>
@@ -453,6 +453,11 @@ w.document.write(`<!doctype html><html data-theme="light"><head><meta charset="u
 body{background:#fff;color:#16130C;margin:0;padding:18px 24px}.tw{max-height:none!important;overflow:visible!important}button{display:none!important}.rh{display:flex;align-items:center;gap:14px;border-bottom:3px solid #DAB015;padding-bottom:10px;margin-bottom:10px}.rh h1{font-size:1.25rem;margin:0;color:#11452D}.rh p{margin:2px 0;font-size:.85rem}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media print{body{padding:0}h3{break-after:avoid}tr{break-inside:avoid}}</style></head><body>
 <div class="rh">${im}<div><h1>MStripes Field Monitoring Database</h1><p>Amrabad Tiger Reserve · Telangana Forest Department</p><p><b>Field monitoring report</b> · Generated ${new Date().toLocaleString("en-IN")}</p><p>Filters applied: ${esc(fl)}</p></div></div>${body}
 <script>setTimeout(function(){window.print()},500)<\/script></body></html>`);w.document.close()};
+/* CSS of this page for the print windows: the largest style block, so a style added by a browser extension is never picked by mistake */
+function pageCss(){return[...document.querySelectorAll("style")].map(x=>x.textContent).sort((a,b)=>b.length-a.length)[0]||""}
+const PRINT_CSS=`*{-webkit-print-color-adjust:exact;print-color-adjust:exact}html,body{font-family:"Noto Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+table{border-collapse:collapse;width:100%}th,td{padding:5px 8px;border-bottom:1px solid #ddd;text-align:left;font-size:.78rem;vertical-align:middle}th{background:#11452D;color:#fff;font-weight:700}thead th{position:static}
+td.r,th.r{text-align:right}tbody tr:nth-child(even) td{background:#F6F8F5}tr.tot td{font-weight:700;border-top:2px solid #11452D;background:#EAF1EC!important}th[colspan]{text-align:center}`;
 /* ---- Compare the latest 3 months, officer by officer ---- */
 function cmpData(){const ks=[...new Set(rows.filter(r=>r.year&&r.mi).map(r=>+r.year*100+r.mi))].sort((a,b)=>b-a).slice(0,3).reverse();
 const lab=k=>MN[k%100-1]+" "+Math.floor(k/100),key=r=>+r.year*100+r.mi;
@@ -481,8 +486,8 @@ const out=[["MStripes Field Monitoring Database – Amrabad Tiger Reserve"],["Co
 L.forEach((e,i)=>{const r=[i+1,distOf(e.division),e.division,e.range,e.name+(e.desig?", "+e.desig:"")];ks.forEach(k=>{const t=e.mo[k];r.push(t.p,t.d.size,t.km.toFixed(1),t.s)});if(prev)r.push(chg(e.mo[last].km,e.mo[prev].km));out.push(r)});
 const t=["","","","","Total (each date counted once)"];ks.forEach(k=>t.push(tot[k].p,tot[k].d,tot[k].km.toFixed(1),tot[k].s));if(prev)t.push(chg(tot[last].km,tot[prev].km));out.push(t);dl("MStripes_compare_3_months_"+stamp()+".csv",out)};
 $("#c_pdf").onclick=()=>{const c=cmpData();if(!c.ks.length)return;const w=window.open("","_blank");if(!w){alert("Please allow pop-ups for this page to generate the report.");return}
-const im=[...document.querySelectorAll("header.gov img")].slice(0,2).map(i=>`<img src="${i.src}" style="width:64px;height:64px;object-fit:contain">`).join(""),css=document.querySelector("style").textContent;
-w.document.write(`<!doctype html><html data-theme="light"><head><meta charset="utf-8"><meta name="color-scheme" content="light"><title>MStripes 3-month comparison</title><style>${css}
+const im=[...document.querySelectorAll("header.gov img")].slice(0,2).map(i=>`<img src="${i.src}" style="width:64px;height:64px;object-fit:contain">`).join(""),css=pageCss();
+w.document.write(`<!doctype html><html data-theme="light"><head><meta charset="utf-8"><meta name="color-scheme" content="light"><title>MStripes 3-month comparison</title><style>${css}${PRINT_CSS}
 body{background:#fff;color:#16130C;margin:0;padding:18px 24px}.tw{max-height:none!important;overflow:visible!important}button{display:none!important}.rh{display:flex;align-items:center;gap:14px;border-bottom:3px solid #DAB015;padding-bottom:10px;margin-bottom:10px}.rh h1{font-size:1.25rem;margin:0;color:#11452D}.rh p{margin:2px 0;font-size:.85rem}table{font-size:.72rem}@media print{body{padding:0}tr{break-inside:avoid}@page{size:landscape}}</style></head><body>
 <div class="rh">${im}<div><h1>MStripes Field Monitoring Database</h1><p>Amrabad Tiger Reserve · Telangana Forest Department</p><p><b>Officer-wise patrol effort – latest 3 months: ${esc(c.ks.map(c.lab).join(", "))}</b> · Generated ${new Date().toLocaleString("en-IN")}</p><p>Filters applied: ${esc(c.fl)}</p></div></div>${cmpHtml(c,true)}
 <script>setTimeout(function(){window.print()},500)<\/script></body></html>`);w.document.close()};
@@ -546,7 +551,7 @@ async function loadMaps(){try{if(!KML_PROXY)throw new Error("no Apps Script addr
 const st=$("#status");st.textContent="Connecting to Google Sheet…";
 render();
 /* ---- Live sync with Google Sheet ---- */
-const BUILD="v55 · 18 Nov 2026",SHEET_ID="1TYnTFCx0BiQYlaupeiTu2tK5TpNIPA4FTTgSgzCbVHA",GID="0",REFRESH_HOURS=24;
+const BUILD="v56 · 18 Nov 2026",SHEET_ID="1TYnTFCx0BiQYlaupeiTu2tK5TpNIPA4FTTgSgzCbVHA",GID="0",REFRESH_HOURS=24;
 const PUB_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vT_-qn3XCA-eJkPGThRZBns84mn5w7kHoFeOkAXJ4DUS04hDfHwBn1fZ-l39aXnFDKVG4xBBogIW4So/pub?output=csv";
 const SOURCES=[["published link",PUB_URL],["sheet export","https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/export?format=csv&gid="+GID],["sheet query","https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq?tqx=out:csv&headers=1&gid="+GID]].filter(s=>s[1]);
 let busy=false,loaded=false;
