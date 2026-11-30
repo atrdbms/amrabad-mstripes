@@ -471,9 +471,8 @@ const ex=forPrint,h1=`<tr><th rowspan="2">Sl.No</th>${ex?`<th rowspan="2">Distri
 const cell=(t,f)=>`<td class="r" style="${f?"border-left:2px solid var(--line,#ccc)":""}">${t.p||"–"}</td><td class="r">${t.d.size||"–"}</td><td class="r"><b>${t.km?t.km.toFixed(1):"–"}</b></td><td class="r">${t.s||"–"}</td>`;
 const body=L.map((e,i)=>`<tr><td>${i+1}</td>${ex?`<td>${esc(distOf(e.division))}</td><td>${esc(e.division)}</td>`:""}<td>${esc(e.range)}</td><td>${esc(e.name)}${e.desig?", "+esc(e.desig):""}</td>`+ks.map(k=>cell(e.mo[k],1)).join("")+(prev?`<td class="r" style="border-left:2px solid var(--line,#ccc)">${chg(e.mo[last].km,e.mo[prev].km)}</td>`:"")+`</tr>`).join("");
 const tr=`<tr class="tot"><td colspan="${ex?5:3}">Total (each date counted once)</td>`+ks.map(k=>`<td class="r" style="border-left:2px solid var(--line,#ccc)">${tot[k].p}</td><td class="r">${tot[k].d}</td><td class="r">${tot[k].km.toFixed(1)}</td><td class="r">${tot[k].s}</td>`).join("")+(prev?`<td class="r" style="border-left:2px solid var(--line,#ccc)">${chg(tot[last].km,tot[prev].km)}</td>`:"")+`</tr>`;
-const ch=cmpBars(ks.map(lab),ks.map(k=>tot[k].km),"#11452D",1);
-return`<div class="two" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:6px"><div><h4 style="margin:4px 0">Total distance walked (km)</h4>${ch}</div><div><h4 style="margin:4px 0">Total days patrolled</h4>${cmpBars(ks.map(lab),ks.map(k=>tot[k].d),"#1D6B45",0)}</div></div>
-<div class="tw" style="max-height:${forPrint?"none":"58vh"};overflow:auto"><table class="cmpt"><thead>${h1}</thead><tbody>${body||'<tr><td colspan="20" class="note">No officers match these filters.</td></tr>'}${L.length?tr:""}</tbody></table></div>`}
+
+return`<div class="tw" style="max-height:${forPrint?"none":"72vh"};overflow:auto"><table class="cmpt"><thead>${h1}</thead><tbody>${body||'<tr><td colspan="20" class="note">No officers match these filters.</td></tr>'}${L.length?tr:""}</tbody></table></div>`}
 $("#navcmp").onclick=e=>{e.preventDefault();const c=cmpData();$("#c_note").textContent=c.ks.length?"Months compared: "+c.ks.map(c.lab).join(", ")+" (the latest months in the data). Filters from the page apply (year and month are ignored): "+c.fl+".":"There is no dated data to compare yet.";$("#c_body").innerHTML=c.ks.length?cmpHtml(c,false):"";$("#cdlg").showModal()};
 $("#c_x").onclick=()=>$("#cdlg").close();
 $("#c_xls").onclick=()=>{const c=cmpData(),{ks,lab,L,tot}=c,n=ks.length,last=ks[n-1],prev=ks[n-2];if(!n)return;
@@ -547,7 +546,7 @@ async function loadMaps(){try{if(!KML_PROXY)throw new Error("no Apps Script addr
 const st=$("#status");st.textContent="Connecting to Google Sheet…";
 render();
 /* ---- Live sync with Google Sheet ---- */
-const BUILD="v54 · 18 Nov 2026",SHEET_ID="1TYnTFCx0BiQYlaupeiTu2tK5TpNIPA4FTTgSgzCbVHA",GID="0",REFRESH_HOURS=24;
+const BUILD="v55 · 18 Nov 2026",SHEET_ID="1TYnTFCx0BiQYlaupeiTu2tK5TpNIPA4FTTgSgzCbVHA",GID="0",REFRESH_HOURS=24;
 const PUB_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vT_-qn3XCA-eJkPGThRZBns84mn5w7kHoFeOkAXJ4DUS04hDfHwBn1fZ-l39aXnFDKVG4xBBogIW4So/pub?output=csv";
 const SOURCES=[["published link",PUB_URL],["sheet export","https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/export?format=csv&gid="+GID],["sheet query","https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq?tqx=out:csv&headers=1&gid="+GID]].filter(s=>s[1]);
 let busy=false,loaded=false;
