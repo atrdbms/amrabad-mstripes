@@ -88,6 +88,9 @@ tbody tr:nth-child(even){background:var(--head2)}
 .mctl{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:4px}
 .mctl button{width:36px;height:36px;border:0;border-radius:4px;background:#fff;color:#16130C;font:700 20px/1 "Noto Sans",sans-serif;cursor:pointer;box-shadow:0 1px 5px rgba(0,0,0,.5)}
 .mctl button:hover{background:#F0E6B8}
+#cdlg{width:min(1500px,98vw)!important;max-height:95vh!important;padding:14px 16px!important}
+.cmpt{border-collapse:collapse;width:100%}.cmpt th,.cmpt td{padding:5px 8px!important;font-size:.8rem!important;white-space:nowrap}.cmpt thead th{position:sticky;top:0;z-index:2;background:#11452D;color:#fff}.cmpt thead tr:nth-child(2) th{top:31px}
+.cmpt td.r,.cmpt th.r{text-align:right}
 #mapcard:fullscreen{background:var(--bg);padding:12px;overflow:auto;display:flex;flex-direction:column;box-sizing:border-box;width:100vw;height:100vh}
 #mapcard:fullscreen #mwrap{flex:1;min-height:0}
 #mapcard:fullscreen #map{height:100%!important}
@@ -460,17 +463,17 @@ const L=[...o.values()].sort((a,b)=>a.division.localeCompare(b.division)||a.rang
 const tot={};ks.forEach(k=>{const pk=P.filter(r=>key(r)==k);tot[k]={p:pk.length,d:pdays(pk),km:pk.reduce((a,r)=>a+r.dist,0),s:S.filter(r=>key(r)==k).length}});
 const fl=F.filter(([k])=>!["year","month","animal","sign"].includes(k)).map(([k,l])=>val(k)?l+": "+val(k):"").filter(Boolean).join(" | ")||"None (all officers)";
 return{ks,lab,L,tot,fl}}
-const cmpBars=(lb,vs,col,dec)=>{const w=420,h=170,pb=26,pt=22,n=vs.length,mx=Math.max(...vs,1),sw=w/n,bw=Math.min(90,sw*.6);let o=`<svg viewBox="0 0 ${w} ${h}" role="img" style="width:100%;height:auto"><line x1="0" y1="${h-pb}" x2="${w}" y2="${h-pb}" stroke="#999"/>`;
+const cmpBars=(lb,vs,col,dec)=>{const w=420,h=120,pb=26,pt=22,n=vs.length,mx=Math.max(...vs,1),sw=w/n,bw=Math.min(90,sw*.6);let o=`<svg viewBox="0 0 ${w} ${h}" role="img" style="width:100%;height:auto"><line x1="0" y1="${h-pb}" x2="${w}" y2="${h-pb}" stroke="#999"/>`;
 vs.forEach((v,i)=>{const bh=(h-pb-pt)*v/mx,x=sw*i+(sw-bw)/2;o+=`<rect x="${x}" y="${h-pb-bh}" width="${bw}" height="${bh}" fill="${col}"><title>${esc(lb[i])}: ${v.toLocaleString(undefined,{maximumFractionDigits:1})}</title></rect><text x="${x+bw/2}" y="${h-pb-bh-5}" font-size="12" font-weight="700" text-anchor="middle" fill="currentColor">${v.toLocaleString(undefined,{maximumFractionDigits:dec})}</text><text x="${x+bw/2}" y="${h-8}" font-size="11" text-anchor="middle" fill="currentColor">${esc(lb[i])}</text>`});return o+"</svg>"};
 const chg=(a,b)=>{if(!(b>0))return a>0?"new":"–";const d=(a-b)/b*100;return(d>0?"▲ ":d<0?"▼ ":"")+Math.abs(d).toFixed(0)+"%"};
 function cmpHtml(c,forPrint){const{ks,lab,L,tot}=c,n=ks.length,last=ks[n-1],prev=ks[n-2];
-const h1=`<tr><th rowspan="2">Sl.No</th><th rowspan="2">District</th><th rowspan="2">Division</th><th rowspan="2">Range</th><th rowspan="2">Name with designation</th>`+ks.map(k=>`<th colspan="4" style="text-align:center;border-left:2px solid var(--line,#ccc)">${esc(lab(k))}</th>`).join("")+(prev?`<th rowspan="2" class="r" style="border-left:2px solid var(--line,#ccc)">Km change<br>${esc(lab(last))} vs ${esc(lab(prev))}</th>`:"")+`</tr><tr>`+ks.map(()=>`<th class="r" style="border-left:2px solid var(--line,#ccc)">Patrols</th><th class="r">Days</th><th class="r">Km</th><th class="r">Obs.</th>`).join("")+`</tr>`;
-const cell=(t,f)=>`<td class="r" style="${f?"border-left:2px solid var(--line,#ccc)":""}">${t.p||"–"}</td><td class="r">${t.d.size||"–"}</td><td class="r">${t.km?t.km.toFixed(1):"–"}</td><td class="r">${t.s||"–"}</td>`;
-const body=L.map((e,i)=>`<tr><td>${i+1}</td><td>${esc(distOf(e.division))}</td><td>${esc(e.division)}</td><td>${esc(e.range)}</td><td>${esc(e.name)}${e.desig?", "+esc(e.desig):""}</td>`+ks.map(k=>cell(e.mo[k],1)).join("")+(prev?`<td class="r" style="border-left:2px solid var(--line,#ccc)">${chg(e.mo[last].km,e.mo[prev].km)}</td>`:"")+`</tr>`).join("");
-const tr=`<tr class="tot"><td colspan="5">Total (each date counted once)</td>`+ks.map(k=>`<td class="r" style="border-left:2px solid var(--line,#ccc)">${tot[k].p}</td><td class="r">${tot[k].d}</td><td class="r">${tot[k].km.toFixed(1)}</td><td class="r">${tot[k].s}</td>`).join("")+(prev?`<td class="r" style="border-left:2px solid var(--line,#ccc)">${chg(tot[last].km,tot[prev].km)}</td>`:"")+`</tr>`;
+const ex=forPrint,h1=`<tr><th rowspan="2">Sl.No</th>${ex?`<th rowspan="2">District</th><th rowspan="2">Division</th>`:""}<th rowspan="2">Range</th><th rowspan="2">Name with designation</th>`+ks.map(k=>`<th colspan="4" style="text-align:center;border-left:2px solid var(--line,#ccc)">${esc(lab(k))}</th>`).join("")+(prev?`<th rowspan="2" class="r" style="border-left:2px solid var(--line,#ccc)">Km change<br>${esc(lab(last))} vs ${esc(lab(prev))}</th>`:"")+`</tr><tr>`+ks.map(()=>`<th class="r" style="border-left:2px solid var(--line,#ccc)">Patrols</th><th class="r">Days</th><th class="r">Km</th><th class="r">Obs.</th>`).join("")+`</tr>`;
+const cell=(t,f)=>`<td class="r" style="${f?"border-left:2px solid var(--line,#ccc)":""}">${t.p||"–"}</td><td class="r">${t.d.size||"–"}</td><td class="r"><b>${t.km?t.km.toFixed(1):"–"}</b></td><td class="r">${t.s||"–"}</td>`;
+const body=L.map((e,i)=>`<tr><td>${i+1}</td>${ex?`<td>${esc(distOf(e.division))}</td><td>${esc(e.division)}</td>`:""}<td>${esc(e.range)}</td><td>${esc(e.name)}${e.desig?", "+esc(e.desig):""}</td>`+ks.map(k=>cell(e.mo[k],1)).join("")+(prev?`<td class="r" style="border-left:2px solid var(--line,#ccc)">${chg(e.mo[last].km,e.mo[prev].km)}</td>`:"")+`</tr>`).join("");
+const tr=`<tr class="tot"><td colspan="${ex?5:3}">Total (each date counted once)</td>`+ks.map(k=>`<td class="r" style="border-left:2px solid var(--line,#ccc)">${tot[k].p}</td><td class="r">${tot[k].d}</td><td class="r">${tot[k].km.toFixed(1)}</td><td class="r">${tot[k].s}</td>`).join("")+(prev?`<td class="r" style="border-left:2px solid var(--line,#ccc)">${chg(tot[last].km,tot[prev].km)}</td>`:"")+`</tr>`;
 const ch=cmpBars(ks.map(lab),ks.map(k=>tot[k].km),"#11452D",1);
-return`<div class="two" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:10px"><div><h4 style="margin:4px 0">Total distance walked (km)</h4>${ch}</div><div><h4 style="margin:4px 0">Total days patrolled</h4>${cmpBars(ks.map(lab),ks.map(k=>tot[k].d),"#1D6B45",0)}</div></div>
-<div class="tw" style="max-height:${forPrint?"none":"52vh"};overflow:auto"><table><thead>${h1}</thead><tbody>${body||'<tr><td colspan="20" class="note">No officers match these filters.</td></tr>'}${L.length?tr:""}</tbody></table></div>`}
+return`<div class="two" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:6px"><div><h4 style="margin:4px 0">Total distance walked (km)</h4>${ch}</div><div><h4 style="margin:4px 0">Total days patrolled</h4>${cmpBars(ks.map(lab),ks.map(k=>tot[k].d),"#1D6B45",0)}</div></div>
+<div class="tw" style="max-height:${forPrint?"none":"58vh"};overflow:auto"><table class="cmpt"><thead>${h1}</thead><tbody>${body||'<tr><td colspan="20" class="note">No officers match these filters.</td></tr>'}${L.length?tr:""}</tbody></table></div>`}
 $("#navcmp").onclick=e=>{e.preventDefault();const c=cmpData();$("#c_note").textContent=c.ks.length?"Months compared: "+c.ks.map(c.lab).join(", ")+" (the latest months in the data). Filters from the page apply (year and month are ignored): "+c.fl+".":"There is no dated data to compare yet.";$("#c_body").innerHTML=c.ks.length?cmpHtml(c,false):"";$("#cdlg").showModal()};
 $("#c_x").onclick=()=>$("#cdlg").close();
 $("#c_xls").onclick=()=>{const c=cmpData(),{ks,lab,L,tot}=c,n=ks.length,last=ks[n-1],prev=ks[n-2];if(!n)return;
@@ -544,7 +547,7 @@ async function loadMaps(){try{if(!KML_PROXY)throw new Error("no Apps Script addr
 const st=$("#status");st.textContent="Connecting to Google Sheet…";
 render();
 /* ---- Live sync with Google Sheet ---- */
-const BUILD="v53 · 18 Nov 2026",SHEET_ID="1TYnTFCx0BiQYlaupeiTu2tK5TpNIPA4FTTgSgzCbVHA",GID="0",REFRESH_HOURS=24;
+const BUILD="v54 · 18 Nov 2026",SHEET_ID="1TYnTFCx0BiQYlaupeiTu2tK5TpNIPA4FTTgSgzCbVHA",GID="0",REFRESH_HOURS=24;
 const PUB_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vT_-qn3XCA-eJkPGThRZBns84mn5w7kHoFeOkAXJ4DUS04hDfHwBn1fZ-l39aXnFDKVG4xBBogIW4So/pub?output=csv";
 const SOURCES=[["published link",PUB_URL],["sheet export","https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/export?format=csv&gid="+GID],["sheet query","https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq?tqx=out:csv&headers=1&gid="+GID]].filter(s=>s[1]);
 let busy=false,loaded=false;
