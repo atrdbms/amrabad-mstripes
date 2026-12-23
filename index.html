@@ -107,6 +107,7 @@ footer .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-con
 #idlg{width:min(1700px,98vw);max-width:none;max-height:95vh}
 .igrid{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,5fr);gap:16px;align-items:start}
 #i_charts .row{grid-template-columns:minmax(90px,170px) 1fr 74px}#ifl{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}#idlg .stat{padding:8px 14px}#idlg .stat b{font-size:1.4rem}#i_tab th,#i_tab td{padding:5px!important}#i_tab td:nth-child(2),#i_tab td:nth-child(3){white-space:normal!important}#i_tab th{white-space:normal!important;vertical-align:bottom}#i_tab td:nth-child(4){white-space:normal!important;min-width:120px}tr.isel td{background:rgba(218,176,21,.28)}
+.ishow{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 8px;align-items:center;font-size:.88rem}.ishow label{display:inline-flex;gap:6px;align-items:center;cursor:pointer;min-height:28px}.ishow i{display:inline-block;width:14px;height:14px;border-radius:50%}
 .ishare{display:flex;gap:2px;height:22px}.ishare i{display:block;min-width:2px}
 @media(max-width:1000px){.igrid{grid-template-columns:minmax(0,1fr)}.iside{order:-1}}
 #mimg.full{max-width:none;max-height:none;cursor:zoom-out}
@@ -190,10 +191,11 @@ footer .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-con
 <p class="note" style="margin:6px 0 0" id="i_foot"></p>
 <div class="two" id="i_charts" style="margin-top:12px"></div></div>
 <div class="iside"><div id="i_sel"></div>
-<div class="seg" style="margin:8px 0"><label class="f" style="display:flex;align-items:center;gap:8px">Base map <select id="i_bm" style="margin:0;width:auto"><option value="gsat">Google Satellite</option><option value="ghyb">Google Satellite with place names</option><option value="sat">Esri Satellite</option><option value="st">Esri Street map</option></select></label><label style="display:inline-flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="i_trk">Show patrol tracks</label></div>
+<div class="seg" style="margin:8px 0"><label class="f" style="display:flex;align-items:center;gap:8px">Base map <select id="i_bm" style="margin:0;width:auto"><option value="gsat">Google Satellite</option><option value="ghyb">Google Satellite with place names</option><option value="sat">Esri Satellite</option><option value="st">Esri Street map</option></select></label></div>
+<div class="ishow" role="group" aria-label="Show on the map"><b>Show on the map:</b><label><input type="checkbox" id="i_grn" checked><i style="background:#2FD65F"></i>Patrolled area (green)</label><label><input type="checkbox" id="i_red" checked><i style="background:#D32F2F"></i>Balance area (red)</label><label><input type="checkbox" id="i_trk"><i style="background:#fff;border:1px solid #555;height:5px;border-radius:0"></i>Patrol tracks</label></div>
 <div style="position:relative"><canvas id="imap" style="width:100%;height:clamp(320px,50vh,560px);display:block;background:#1b2a22;border:1px solid var(--line);touch-action:none;cursor:grab" role="img" aria-label="Map of the officer's beat or section: patrolled area in green, balance area in red"></canvas>
 <div class="mctl"><button id="i_zi" aria-label="Zoom in">+</button><button id="i_zo" aria-label="Zoom out">&minus;</button><button id="i_zf" aria-label="Fit to area" title="Fit to area">&#9974;</button></div></div>
-<div class="legend"><span><i style="background:#2FD65F"></i>Patrolled area</span><span><i style="background:#D32F2F"></i>Balance area, not patrolled</span><span><i style="background:#fff;border:1px solid #555;height:4px;border-radius:0;vertical-align:3px"></i>Patrol track</span></div>
+
 <div id="i_det"></div></div></div>
 <p class="note"><b>Intensity = total patrol km ÷ entire area of the officer's own beat or section in sq km.</b> Example: 200 km in a beat of 10 sq km is 20 km per sq km. Patrol km are all patrol distances of the officer in the sheet for the period, also those outside the own beat. <b>The map</b> shows where the officer went: the patrolled area (green) is a strip along the GPS tracks, and ground covered twice is counted once. Gaps of more than 500 m without GPS points are not counted. A section officer (FSO, DyRO) gets the entire section, a beat officer the beat, base camp staff the beat in which the base camp stands, and a range officer the range. Year and Month choose the period; the other filters choose the officers, and all patrols of a chosen officer in that period are counted. Areas are measured from the boundary map, so they can differ from the area statement: an entire beat boundary also takes in villages and fields, “Forest compartments only” leaves them out.</p>
 </dialog>
@@ -646,12 +648,14 @@ async function intSelect(k){ISEL=k;const e=IO.find(x=>x.k==k),run=IRUN;IPIC=null
 intDetail();intPaint();if(!e||e.a.err)return;const g=areaGrid(e.a);intPic(e,g,null);intFit();
 if(!e.src.size)return;let l;try{l=await intLines(e);await intCalc(e)}catch(x){return}if(run!=IRUN||ISEL!=k)return;intPic(e,g,l);intDetail();intPaint()}
 /* the area as a picture: green cells patrolled, red cells not; without tracks yet only the outline */
-function intPic(e,g,l){let cv=null;if(l&&l.length){const hit=sweep(g,l,intW()).hit;cv=document.createElement("canvas");cv.width=g.nx;cv.height=g.ny;const c=cv.getContext("2d"),im=c.createImageData(g.nx,g.ny);
-for(let j=0;j<g.ny;j++)for(let i=0;i<g.nx;i++){const s=j*g.nx+i;if(!g.inA[s])continue;const d=((g.ny-1-j)*g.nx+i)*4;if(hit[s]){im.data[d]=47;im.data[d+1]=214;im.data[d+2]=95}else{im.data[d]=211;im.data[d+1]=47;im.data[d+2]=47}im.data[d+3]=hit[s]?215:165}c.putImageData(im,0,0)}
-IPIC={g,cv,l:l||[],f:e.a.f}}
+function intPic(e,g,l){let pic=null;if(l&&l.length){const hit=sweep(g,l,intW()).hit;
+const one=(want,col)=>{const cv=document.createElement("canvas");cv.width=g.nx;cv.height=g.ny;const c=cv.getContext("2d"),im=c.createImageData(g.nx,g.ny);
+for(let j=0;j<g.ny;j++)for(let i=0;i<g.nx;i++){const s=j*g.nx+i;if(g.inA[s]&&hit[s]==want)im.data.set(col,((g.ny-1-j)*g.nx+i)*4)}c.putImageData(im,0,0);return cv};
+pic={i_grn:one(1,[47,214,95,215]),i_red:one(0,[211,47,47,165])}}/* keyed by the tick box that shows it */
+IPIC={g,pic,l:l||[],f:e.a.f}}
 function intFit(w,h,V=IV){if(!IPIC)return;const g=IPIC.g,cv=$("#imap");w=w||cv.clientWidth||600;h=h||cv.clientHeight||420;const x0=mxn(g.x0),x1=mxn(g.x1),y0=myn(g.y1),y1=myn(g.y0);V.cx=(x0+x1)/2;V.cy=(y0+y1)/2;V.z=Math.max(3,Math.min(16,Math.log2(Math.min(w/((x1-x0)*256*1.1),h/((y1-y0)*256*1.1)))));if(V==IV)intPaint()}
-function intShapes(c,w,h,V,solid){const W0=256*Math.pow(2,V.z),X=n=>n*W0-V.cx*W0+w/2,Y=n=>n*W0-V.cy*W0+h/2,{g,cv,l,f}=IPIC;
-if(cv){c.imageSmoothingEnabled=false;const x=X(mxn(g.x0)),y=Y(myn(g.y1));c.drawImage(cv,x,y,X(mxn(g.x1))-x,Y(myn(g.y0))-y)}
+function intShapes(c,w,h,V,solid){const W0=256*Math.pow(2,V.z),X=n=>n*W0-V.cx*W0+w/2,Y=n=>n*W0-V.cy*W0+h/2,{g,pic,l,f}=IPIC;
+if(pic){c.imageSmoothingEnabled=false;const x=X(mxn(g.x0)),y=Y(myn(g.y1));for(const k in pic)if($("#"+k).checked)c.drawImage(pic[k],x,y,X(mxn(g.x1))-x,Y(myn(g.y0))-y)}
 c.lineJoin="round";c.beginPath();for(const k of f)k.p.forEach((q,i)=>i?c.lineTo(X(q[0]),Y(q[1])):c.moveTo(X(q[0]),Y(q[1])));c.lineWidth=2.5;c.strokeStyle=solid?"#222":"#FFE600";c.stroke();
 if($("#i_trk").checked){c.beginPath();for(const t of l)for(let i=0;i<t.length;i+=2){const x=X(mxn(t[i]/1e5)),y=Y(myn(t[i+1]/1e5));i?c.lineTo(x,y):c.moveTo(x,y)}c.lineWidth=1.2;c.strokeStyle=solid?"#222":"#fff";c.stroke()}}
 const ITILE=new Map();let IRAF=0;const intPaint=()=>{if(!IRAF)IRAF=requestAnimationFrame(()=>{IRAF=0;intPaintNow()})};
@@ -668,7 +672,7 @@ function intZoom(nz,px,py){const cv=$("#imap"),w=cv.clientWidth,h=cv.clientHeigh
 cv.addEventListener("pointermove",e=>{if(!d)return;const W0=256*Math.pow(2,IV.z);IV.cx=d.cx-(e.clientX-d.x)/W0;IV.cy=d.cy-(e.clientY-d.y)/W0;intPaint()});
 const up=()=>{d=null;cv.style.cursor="grab"};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
 cv.addEventListener("wheel",e=>{e.preventDefault();const r=cv.getBoundingClientRect();intZoom(IV.z-e.deltaY*.0025,e.clientX-r.left,e.clientY-r.top)},{passive:false});
-$("#i_zi").onclick=()=>intZoom(IV.z+1);$("#i_zo").onclick=()=>intZoom(IV.z-1);$("#i_zf").onclick=()=>intFit();$("#i_bm").onchange=$("#i_trk").onchange=intPaint;window.addEventListener("resize",intPaint)})();
+$("#i_zi").onclick=()=>intZoom(IV.z+1);$("#i_zo").onclick=()=>intZoom(IV.z-1);$("#i_zf").onclick=()=>intFit();$("#i_bm").onchange=$("#i_trk").onchange=$("#i_grn").onchange=$("#i_red").onchange=intPaint;window.addEventListener("resize",intPaint)})();
 const intOpts=()=>withPfx("i_",options);
 function intFilter(){intOpts();IALL=false;intRun()}
 F.forEach(([k])=>$("#i_"+k).onchange=intFilter);$("#i_area").onchange=$("#i_w").onchange=()=>intRun();
@@ -685,7 +689,7 @@ $("#i_xls").onclick=()=>{const out=[["MStripes Field Monitoring Database – Amr
 IO.forEach((e,i)=>out.push([i+1,e.name,e.desig,e.place,e.a.label||""].concat(e.area?e.area.toFixed(2):"",e.km.toFixed(1),e.days,e.area?e.rate.toFixed(2):"",e.r?[e.r.done.toFixed(2),e.r.bal.toFixed(2),e.r.pct.toFixed(1)]:["","",""],[e.P.length,e.r?e.r.all.toFixed(1):"",e.r?e.r.km.toFixed(1):"",e.noTrk,e.r?(intMark(e)?"GPS track incomplete":""):intWhy(e)])));out.push(["","","","","Total (each date counted once)","",intKm().toFixed(1),intDays()]);dl("MStripes_patrol_intensity_"+stamp()+".csv",out)};
 $("#i_pdf").onclick=()=>{const w=window.open("","_blank");if(!w){alert("Please allow pop-ups for this page to generate the report.");return}
 const im=[...document.querySelectorAll("header.gov img")].slice(0,2).map(i=>`<img src="${i.src}" style="width:64px;height:64px;object-fit:contain">`).join(""),e=IO.find(x=>x.k==ISEL);let mp="";
-if(IPIC&&IPIC.cv){const cv=document.createElement("canvas"),V={};cv.width=1100;cv.height=760;const c=cv.getContext("2d");c.fillStyle="#fff";c.fillRect(0,0,1100,760);intFit(1100,760,V);intShapes(c,1100,760,V,true);mp=`<img src="${cv.toDataURL("image/png")}" style="width:100%;border:1px solid #ccc"><p class="note">Green: patrolled area. Red: balance area.</p>`}
+if(IPIC&&IPIC.pic){const cv=document.createElement("canvas"),V={};cv.width=1100;cv.height=760;const c=cv.getContext("2d");c.fillStyle="#fff";c.fillRect(0,0,1100,760);intFit(1100,760,V);intShapes(c,1100,760,V,true);mp=`<img src="${cv.toDataURL("image/png")}" style="width:100%;border:1px solid #ccc"><p class="note">${[["i_grn","Green: patrolled area."],["i_red","Red: balance area."],["i_trk","Black lines: patrol tracks."]].filter(([k])=>$("#"+k).checked).map(x=>x[1]).join(" ")}</p>`}
 w.document.write(`<!doctype html><html data-theme="light"><head><meta charset="utf-8"><meta name="color-scheme" content="light"><title>MStripes patrol intensity</title><style>${pageCss()}${PRINT_CSS}
 body{background:#fff;color:#16130C;margin:0;padding:18px 24px}.rh{display:flex;align-items:center;gap:14px;border-bottom:3px solid #DAB015;padding-bottom:10px;margin-bottom:10px}.rh h1{font-size:1.25rem;margin:0;color:#11452D}.rh p{margin:2px 0;font-size:.85rem}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.cmpt th,.cmpt td{white-space:normal!important}@media print{body{padding:0}tr,.card,img{break-inside:avoid}@page{size:landscape}}</style></head><body>
 <div class="rh">${im}<div><h1>MStripes Field Monitoring Database</h1><p>Amrabad Tiger Reserve · Telangana Forest Department</p><p><b>Patrol intensity: ${esc(intPeriod())}</b> · Generated ${new Date().toLocaleString("en-IN")}</p><p>Filters applied: ${esc(intFilters())}</p><p>Intensity = patrol distance (km) ÷ area of own beat or section (sq km). ${esc($("#i_area").selectedOptions[0].text)}. Patrolled area: ${intW()} m on each side of the GPS track.</p></div></div>
@@ -751,7 +755,7 @@ async function loadMaps(){try{if(!KML_PROXY)throw new Error("no Apps Script addr
 const st=$("#status");st.textContent="Connecting to Google Sheet…";
 render();
 /* ---- Live sync with Google Sheet ---- */
-const BUILD="v60 · 23 Dec 2026",SHEET_ID="1TYnTFCx0BiQYlaupeiTu2tK5TpNIPA4FTTgSgzCbVHA",GID="0",REFRESH_HOURS=24;
+const BUILD="v61 · 23 Dec 2026",SHEET_ID="1TYnTFCx0BiQYlaupeiTu2tK5TpNIPA4FTTgSgzCbVHA",GID="0",REFRESH_HOURS=24;
 const PUB_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vT_-qn3XCA-eJkPGThRZBns84mn5w7kHoFeOkAXJ4DUS04hDfHwBn1fZ-l39aXnFDKVG4xBBogIW4So/pub?output=csv";
 const SOURCES=[["published link",PUB_URL],["sheet export","https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/export?format=csv&gid="+GID],["sheet query","https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq?tqx=out:csv&headers=1&gid="+GID]].filter(s=>s[1]);
 let busy=false,loaded=false;
