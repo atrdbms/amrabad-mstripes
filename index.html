@@ -777,7 +777,8 @@ st.textContent="Reading records…";await new Promise(r=>setTimeout(r,30));
 const r=fromCSV(tx);if(!r.length)throw new Error("no rows found");
 rows=r;setPlaces(r);loaded=true;render();
 const yrs=[...new Set(r.map(x=>x.year).filter(Boolean))].sort(),mo=new Set(r.map(x=>x.year+"-"+x.mi)).size;
-st.textContent="Live from Google Sheet ("+label+") · "+r.length.toLocaleString()+" rows"+(n?" · "+(n/1048576).toFixed(1)+" MB":"")+" · years: "+(yrs.join(", ")||"none")+" · "+mo+" months · updated "+new Date().toLocaleString([], {day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})+" · refreshes every "+REFRESH_HOURS+" hours"+(yrs.length<2?" · Only one year found. If the sheet has more, open Google Sheets, choose File, Share, Publish to web, then Republish.":"");
+const kept=window.ATR_SAVED?ATR_SAVED(u):"";
+st.textContent=(kept||"Live from Google Sheet ("+label+")")+" · "+r.length.toLocaleString()+" rows"+(n?" · "+(n/1048576).toFixed(1)+" MB":"")+" · years: "+(yrs.join(", ")||"none")+" · "+mo+" months"+(kept?"":" · updated "+new Date().toLocaleString([], {day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})+" · refreshes every "+REFRESH_HOURS+" hours")+(yrs.length<2?" · Only one year found. If the sheet has more, open Google Sheets, choose File, Share, Publish to web, then Republish.":"");
 busy=false;$("#rf").disabled=false;return}
 catch(e){why.push(label+": "+(e.name=="AbortError"?"timed out":e.message=="Failed to fetch"?"blocked, or sheet not public":e.message))}}
 busy=false;$("#rf").disabled=false;
