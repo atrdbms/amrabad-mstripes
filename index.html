@@ -78,7 +78,7 @@ tbody tr:nth-child(even){background:var(--head2)}
 .hero img{width:118px;height:118px;border-radius:50%;background:#fff;padding:3px;flex:none;box-shadow:0 0 0 4px #DAB015}
 .hero h2{font:700 clamp(1.4rem,3.2vw,2.3rem)/1.15 "Noto Serif",serif;margin:0 0 8px}
 .hero p{margin:0 0 12px;max-width:62ch;color:#E3EEE6}
-.ptab{table-layout:fixed;min-width:860px}.ptab th,.ptab td{white-space:normal;vertical-align:top;overflow-wrap:break-word}.ptab thead th{position:sticky;top:0;z-index:1}.ptab tr.nop td{color:#B71C1C;background:#FDE7E7;font-weight:600}@media(max-width:700px){.ptab{min-width:720px;font-size:.78rem}.ptab th,.ptab td{padding:7px 6px}#pdlg .stats{grid-template-columns:repeat(3,1fr);gap:8px}#pdlg .stat{padding:8px!important}}#pdlg .stat{padding:8px 14px}#pdlg .stat b{font-size:1.6rem}#pdlg .stat.no{border-top-color:#C62828}#pdlg .stat.no b{color:#C62828}
+.ptab{table-layout:fixed;min-width:860px}.ptab th,.ptab td{white-space:normal;vertical-align:top;overflow-wrap:break-word}.ptab thead th{position:sticky;top:0;z-index:1}.ptab tr.nop td{color:#B71C1C;background:#FDE7E7;font-weight:600}@media(max-width:700px){.ptab{min-width:900px;font-size:.78rem}.ptab th,.ptab td{padding:7px 6px}#pdlg .stats{grid-template-columns:repeat(3,1fr);gap:8px}#pdlg .stat{padding:8px!important}}#pdlg .stat{padding:8px 14px}#pdlg .stat b{font-size:1.6rem}#pdlg .stat.no{border-top-color:#C62828}#pdlg .stat.no b{color:#C62828}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ptab tr.nop td{color:#FF9B93;background:#3A1D1D}:root:not([data-theme="light"]) #pdlg .stat.no b{color:#FF9B93}}:root[data-theme="dark"] .ptab tr.nop td{color:#FF9B93;background:#3A1D1D}:root[data-theme="dark"] #pdlg .stat.no b{color:#FF9B93}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.32);padding:4px 12px;border-radius:99px;font-size:.84rem}
@@ -767,7 +767,7 @@ async function loadMaps(){try{if(!KML_PROXY)throw new Error("no Apps Script addr
 const st=$("#status");st.textContent="Connecting to Google Sheet…";
 render();
 /* ---- Live sync with Google Sheet ---- */
-const BUILD="v65 · 25 Dec 2026",SHEET_ID="1TYnTFCx0BiQYlaupeiTu2tK5TpNIPA4FTTgSgzCbVHA",GID="0",REFRESH_HOURS=24;
+const BUILD="v66 · 25 Dec 2026",SHEET_ID="1TYnTFCx0BiQYlaupeiTu2tK5TpNIPA4FTTgSgzCbVHA",GID="0",REFRESH_HOURS=24;
 const PUB_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vT_-qn3XCA-eJkPGThRZBns84mn5w7kHoFeOkAXJ4DUS04hDfHwBn1fZ-l39aXnFDKVG4xBBogIW4So/pub?output=csv";
 const SOURCES=[["published link",PUB_URL],["sheet export","https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/export?format=csv&gid="+GID],["sheet query","https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq?tqx=out:csv&headers=1&gid="+GID]].filter(s=>s[1]);
 let busy=false,loaded=false;
@@ -804,10 +804,19 @@ const SOLD=new Map(STAFF_OLD.split(";").map(t=>{const[a,b]=t.split(">");return[s
 const sPlace=e=>e.basecamp?e.basecamp+(/camp$/i.test(e.basecamp)?"":" Base Camp"):e.beat?e.beat+" Beat":e.section?e.section+" Section":"";
 const sPl=s=>sLet(s).replace(/(basecamp|camp|beat|sections?|range)$/,"");
 let EMPL=null,EMPERR=false;
-async function staffLoad(){EMPL=null;EMPERR=false;try{
+async function staffLoad(){EMPL=null;EMPERR=false;if(PAREA!="run")PAREA="";try{
 const{tx}=await getText(STAFF_API,"Employee Database",true),j=JSON.parse(tx),emp=j&&j.ok&&j.data&&j.data.employees;if(!Array.isArray(emp)||!emp.length)throw new Error("no staff list");
 EMPL=emp.map(e=>{const o={};["name","desig","section","beat","basecamp","range","division","place"].forEach(k=>o[k]=String(e[k]||"").replace(/\s+/g," ").trim());return o})}
 catch(e){EMPERR=true}if($("#pdlg").open)patShow()}
+/* Intensity as on the Intensity page (entire boundary): patrol km / sq km of the employee's own beat, section or range.
+   The areas come from the boundary map, read when the report is first opened. PAREA: "" not read, "run", "ok", "err" */
+let PAREA="",PCAMP=true;
+async function patAreas(){if(PAREA=="run"||PAREA=="ok"||!EMPL)return;PAREA="run";const emp=EMPL;try{
+const L={use:"beat",beat:await ilayer("beat"),comp:null};let C=null;try{C=await camps()}catch(e){}PCAMP=!!C;let i=0;
+for(const e of emp){const a=ownArea({place:pWhere(e),desig:e.desig,range:e.range},L,C);if(a.err)continue;
+if(!IAREA.has(a.id)){IAREA.set(a.id,areaGrid(a).km2);if(++i%8==0)await new Promise(r=>setTimeout(r,0))}e.area=IAREA.get(a.id)}
+PAREA=EMPL===emp?"ok":""}catch(e){PAREA=EMPL===emp?"err":""}
+if($("#pdlg").open){if(PAREA)patShow();else patAreas()}}
 /* ---- Staff patrolled and not patrolled: every employee of the Employee Database, with or without a patrol in the chosen period.
    Names are matched by the letters of the name + designation, old spellings joined. ---- */
 const PFL=[["year","Year"],["month","Month"],["division","Division"],["range","Range"],["desig","Designation"]];
@@ -828,27 +837,29 @@ fill("desig",uniq(emp.map(e=>e.desig)).sort((a,b)=>pOrd(a)-pOrd(b)||a.localeComp
 function patData(){const y=pv("year"),mo=pv("month"),dv=pv("division"),rg=pv("range"),ds=pv("desig"),per=new Map(),known=new Set(EMPL.map(e=>sKey(e.name,e.desig)));
 rows.forEach(r=>{const km=r.dist>0;if(!r.name||!km&&!r.animal||y&&r.year!=y||mo&&MN[r.mi-1]!=mo)return;
 const k=pKey(r);let o=per.get(k);if(!o)per.set(k,o={desig:r.desig,range:"",division:"",km:0,obs:0,t:-1});if(km)o.km+=r.dist;if(r.animal)o.obs++;if(pTime(r)>o.t){o.t=pTime(r);o.range=r.range;o.division=r.division}});
-const L=EMPL.filter(e=>(!dv||e.division==dv)&&(!rg||e.range==rg)&&(!ds||e.desig==ds)).map(e=>{const o=per.get(sKey(e.name,e.desig));return{name:e.name,desig:e.desig,range:e.range,division:e.division,where:pWhere(e),km:o?o.km:0,obs:o?o.obs:0}}).sort(pSort);
+const L=EMPL.filter(e=>(!dv||e.division==dv)&&(!rg||e.range==rg)&&(!ds||e.desig==ds)).map(e=>{const o=per.get(sKey(e.name,e.desig));return{name:e.name,desig:e.desig,range:e.range,division:e.division,where:pWhere(e),km:o?o.km:0,obs:o?o.obs:0,area:e.area||0}}).sort(pSort);
 /* officers with patrols who are not in the Employee Database: only their number is told, they are not in the list */
 const x=[...per].filter(([k,o])=>o.km>0&&!known.has(k)&&(!dv||o.division==dv)&&(!rg||sPl(o.range)==sPl(rg))&&(!ds||sDes(o.desig)==sDes(ds))).length,yes=L.filter(e=>e.km>0).length;
 return{L,x,yes,no:L.length-yes,km:L.reduce((a,e)=>a+e.km,0),obs:L.reduce((a,e)=>a+e.obs,0),
 period:mo?mo+(y?" "+y:" (all years)"):y?"Year "+y:"All months in the records",fl:PFL.slice(2).map(([k,l])=>pv(k)?l+": "+pv(k):"").filter(Boolean).join(" | ")||"None (all employees)"}}
-const PCOLS=["Sl. No","Division","Range","Name","Designation","Place of working","Patrol in km","No. of observations"];
-const pNote=c=>"Red = not patrolled: no patrol distance in the M-STrIPES records of the period."+(c.x?" "+c.x+(c.x>1?" officers":" officer")+" with patrols in the period "+(c.x>1?"are":"is")+" not in the Employee Database, so not in this list.":"");
+const PCOLS=["Sl. No","Division","Range","Name","Designation","Place of working","Patrol in km","No. of observations","Intensity (km per sq km)"];
+/* no patrol = 0; "–" = the place of working is not in the boundary map */
+const pInt=e=>!(e.km>0)?"0.00":e.area?(e.km/e.area).toFixed(2):PAREA=="run"?"…":"–";
+const pNote=c=>"Red = not patrolled: no patrol distance in the M-STrIPES records of the period."+(c.x?" "+c.x+(c.x>1?" officers":" officer")+" with patrols in the period "+(c.x>1?"are":"is")+" not in the Employee Database, so not in this list.":"")+" Intensity = patrol km ÷ sq km of the employee's own beat, section or range, as on the Intensity page."+(PAREA=="err"?" The boundary map could not be read, so the intensity is missing. Close this window and open it again.":(c.L.some(e=>e.km>0&&!e.area)&&PAREA=="ok"?" “–” = the place of working is not in the boundary map.":"")+(PCAMP?"":" The base camp list could not be read, so the intensity of base camp staff is missing."));
 const patHtml=(c,scr)=>`<div class="stats">${[[c.L.length,"Total employees"],[c.yes,"Patrolled"],[c.no,"Not patrolled","no"]].map(([a,b,t])=>`<div class="stat ${t||""}"><b>${a}</b><span>${b}</span></div>`).join("")}</div><p class="note" style="margin:10px 0">${pNote(c)}</p>
-<div class="tw"${scr?' style="max-height:70vh;overflow:auto"':""}><table class="ptab"><colgroup>${[6,13,13,18,14,17,8,11].map(w=>`<col style="width:${w}%">`).join("")}</colgroup><thead><tr>${PCOLS.map((h,i)=>`<th${i>5?' class="r"':""}>${h}</th>`).join("")}</tr></thead><tbody>${c.L.map((e,i)=>`<tr${e.km>0?"":' class="nop"'}><td>${i+1}</td><td>${esc(e.division||"–")}</td><td>${esc(e.range||"–")}</td><td>${esc(e.name)}</td><td>${esc(e.desig)}</td><td>${esc(e.where||"–")}</td><td class="r">${e.km.toFixed(1)}</td><td class="r">${e.obs}</td></tr>`).join("")||'<tr><td colspan="8" class="note">No employees match these filters.</td></tr>'}${c.L.length?`<tr class="tot"><td colspan="6">Total</td><td class="r">${c.km.toFixed(1)}</td><td class="r">${c.obs}</td></tr>`:""}</tbody></table></div>`;
-function patShow(){const ok=loaded&&EMPL;$("#p_pdf").disabled=$("#p_xls").disabled=!ok;
+<div class="tw"${scr?' style="max-height:70vh;overflow:auto"':""}><table class="ptab"><colgroup>${[5,12,12,17,13,15,7,10,9].map(w=>`<col style="width:${w}%">`).join("")}</colgroup><thead><tr>${PCOLS.map((h,i)=>`<th${i>5?' class="r"':""}>${h}</th>`).join("")}</tr></thead><tbody>${c.L.map((e,i)=>`<tr${e.km>0?"":' class="nop"'}><td>${i+1}</td><td>${esc(e.division||"–")}</td><td>${esc(e.range||"–")}</td><td>${esc(e.name)}</td><td>${esc(e.desig)}</td><td>${esc(e.where||"–")}</td><td class="r">${e.km.toFixed(1)}</td><td class="r">${e.obs}</td><td class="r">${pInt(e)}</td></tr>`).join("")||'<tr><td colspan="9" class="note">No employees match these filters.</td></tr>'}${c.L.length?`<tr class="tot"><td colspan="6">Total</td><td class="r">${c.km.toFixed(1)}</td><td class="r">${c.obs}</td><td></td></tr>`:""}</tbody></table></div>`;
+function patShow(){const ok=loaded&&EMPL;if(ok&&!PAREA)patAreas();$("#p_pdf").disabled=$("#p_xls").disabled=!ok||PAREA=="run";
 if(!ok){$("#p_note").textContent=EMPERR?"The Employee Database could not be read, so the report cannot be made. Close this window and click Refresh now to try again.":"The records are still loading. The report appears here when they are ready.";$("#p_body").innerHTML="";return}
 if(PWANT&&!PWANT.year&&!PWANT.month){const t=rows.reduce((a,r)=>r.dist>0?Math.max(a,pTime(r)):a,0);if(t){PWANT.year=String(Math.floor(t/100));PWANT.month=MN[t%100-1]}}
 patOptions(PWANT||{});PWANT=null;const c=patData();$("#p_note").textContent="Period: "+c.period+". Filters: "+c.fl+".";$("#p_body").innerHTML=patHtml(c,true)}
 /* The report starts with the period, division and range chosen on the page; without a period it takes the latest month */
 let PWANT=null;
 function patOpen(px){const g=k=>$("#"+px+k).value;PWANT={year:g("year"),month:g("month"),division:g("division"),range:g("range"),desig:""};
-patShow();$("#pdlg").showModal()}
+if(PAREA=="err")PAREA="";patShow();$("#pdlg").showModal()}
 $("#navpat").onclick=e=>{e.preventDefault();patOpen("f_")};$("#rpat").onclick=()=>{$("#rdlg").close();patOpen("r_")};
 PFL.forEach(([k])=>$("#p_"+k).onchange=patShow);$("#p_x").onclick=()=>$("#pdlg").close();
 /* A CSV file has no colours, so it says Patrolled / Not patrolled in a last column */
-$("#p_xls").onclick=()=>{const c=patData();dl("MStripes_staff_patrolled_not_patrolled_"+stamp()+".csv",[["MStripes Field Monitoring Database – Amrabad Tiger Reserve"],["Staff patrolled and not patrolled"],["Period: "+c.period],["Filters: "+c.fl],["Total employees: "+c.L.length+", patrolled: "+c.yes+", not patrolled: "+c.no],[],PCOLS.concat("Patrolled / Not patrolled")].concat(c.L.map((e,i)=>[i+1,e.division,e.range,e.name,e.desig,e.where,e.km.toFixed(1),e.obs,e.km>0?"Patrolled":"Not patrolled"]),[["","","","","","Total",c.km.toFixed(1),c.obs]]))};
+$("#p_xls").onclick=()=>{const c=patData();dl("MStripes_staff_patrolled_not_patrolled_"+stamp()+".csv",[["MStripes Field Monitoring Database – Amrabad Tiger Reserve"],["Staff patrolled and not patrolled"],["Period: "+c.period],["Filters: "+c.fl],["Total employees: "+c.L.length+", patrolled: "+c.yes+", not patrolled: "+c.no],[],PCOLS.concat("Patrolled / Not patrolled")].concat(c.L.map((e,i)=>[i+1,e.division,e.range,e.name,e.desig,e.where,e.km.toFixed(1),e.obs,pInt(e),e.km>0?"Patrolled":"Not patrolled"]),[["","","","","","Total",c.km.toFixed(1),c.obs]]))};
 $("#p_pdf").onclick=()=>{const c=patData(),w=window.open("","_blank");if(!w){alert("Please allow pop-ups for this page to generate the report.");return}
 const im=[...document.querySelectorAll("header.gov img:not(.rising)")].slice(0,2).map(i=>`<img src="${i.src}" style="width:64px;height:64px;object-fit:contain">`);
 w.document.write(`<!doctype html><html data-theme="light"><head><meta charset="utf-8"><meta name="color-scheme" content="light"><title>Staff patrolled and not patrolled – ${esc(c.period)}</title><style>${pageCss()}${PRINT_CSS}
