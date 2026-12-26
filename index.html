@@ -763,11 +763,13 @@ try{const u=await mapBlob(a.dataset.id);im.onload=()=>{im.style.display="";$("#m
 $("#mimg").onclick=e=>e.target.classList.toggle("full");$("#mx").onclick=()=>$("#mdlg").close();
 function mapNote(L){const n=L.length;let ok=0;const miss=new Set();for(const r of L){if(mapFor(r))ok++;else if(r.range&&!MAPRG.has(canon(r.range)))miss.add(r.range)}
 $("#mapnote").textContent=MAPERR?"Range Maps: "+MAPERR:"Range Maps: "+ok.toLocaleString()+" of "+n.toLocaleString()+" records linked to a map ("+MAPSRC+")."+(miss.size?" Range names not matched to any map: "+[...miss].slice(0,6).join(", ")+(miss.size>6?", …":"")+".":"")}
-async function loadMaps(){try{if(!KML_PROXY)throw new Error("no Apps Script address set");const{tx}=await getText(KML_PROXY+"?index=1","maps",true);let list;try{list=JSON.parse(tx)}catch(e){throw new Error(tx.slice(0,40)||"empty reply")}const b=buildMaps(list);MAPIX=b.m;MAPRG=b.rg;MAPLIST=b.ls;MAPERR=""}catch(e){MAPERR="could not read the Drive maps folder ("+(e.message=="Failed to fetch"?"blocked":e.message)+"). Update the Apps Script with the latest kml_proxy.gs and deploy a new version."}renderTable()}
+async function loadMaps(){try{if(!KML_PROXY)throw new Error("no Apps Script address set");const{tx}=await getText(KML_PROXY+"?index=1","maps",true);let list;try{list=JSON.parse(tx)}catch(e){throw new Error(tx.slice(0,40)||"empty reply")}const b=buildMaps(list);const ok=n=>OWN_AREA.covers({range:canon(n)});MAPIX=OWN_AREA.all?b.m:new Map([...b.m].filter(([k])=>ok(k.split("|")[0])));MAPRG=b.rg;MAPLIST=b.ls.filter(x=>OWN_AREA.all||ok(x.r));MAPERR=""}catch(e){MAPERR="could not read the Drive maps folder ("+(e.message=="Failed to fetch"?"blocked":e.message)+"). Update the Apps Script with the latest kml_proxy.gs and deploy a new version."}renderTable()}
 const st=$("#status");st.textContent="Connecting to Google Sheet…";
 render();
 /* ---- Live sync with Google Sheet ---- */
-const BUILD="v66 · 25 Dec 2026",SHEET_ID="1TYnTFCx0BiQYlaupeiTu2tK5TpNIPA4FTTgSgzCbVHA",GID="0",REFRESH_HOURS=24;
+/* Only the signed-in officer's own beat, section, range or division (atr-dbms/assets/atr-guard.js) */
+const OWN_AREA=window.ATRScope||{all:true,covers:()=>true,filter:l=>l};
+const BUILD="v67 · 26 Dec 2026",SHEET_ID="1TYnTFCx0BiQYlaupeiTu2tK5TpNIPA4FTTgSgzCbVHA",GID="0",REFRESH_HOURS=24;
 const PUB_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vT_-qn3XCA-eJkPGThRZBns84mn5w7kHoFeOkAXJ4DUS04hDfHwBn1fZ-l39aXnFDKVG4xBBogIW4So/pub?output=csv";
 const SOURCES=[["published link",PUB_URL],["sheet export","https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/export?format=csv&gid="+GID],["sheet query","https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq?tqx=out:csv&headers=1&gid="+GID]].filter(s=>s[1]);
 let busy=false,loaded=false;
@@ -782,7 +784,7 @@ async function sync(){if(busy)return;busy=true;$("#rf").disabled=true;const why=
 for(const[label,u]of SOURCES){try{
 const{tx,n}=await getText(u,label);if(/^\s*</.test(tx))throw new Error("sheet is not public");
 st.textContent="Reading records…";await new Promise(r=>setTimeout(r,30));
-const r=fromCSV(tx);if(!r.length)throw new Error("no rows found");
+const r0=fromCSV(tx);if(!r0.length)throw new Error("no rows found");const r=OWN_AREA.filter(r0);
 rows=r;setPlaces(r);loaded=true;render();
 const yrs=[...new Set(r.map(x=>x.year).filter(Boolean))].sort(),mo=new Set(r.map(x=>x.year+"-"+x.mi)).size;
 const kept=window.ATR_SAVED?ATR_SAVED(u):"";
@@ -806,7 +808,7 @@ const sPl=s=>sLet(s).replace(/(basecamp|camp|beat|sections?|range)$/,"");
 let EMPL=null,EMPERR=false;
 async function staffLoad(){EMPL=null;EMPERR=false;if(PAREA!="run")PAREA="";try{
 const{tx}=await getText(STAFF_API,"Employee Database",true),j=JSON.parse(tx),emp=j&&j.ok&&j.data&&j.data.employees;if(!Array.isArray(emp)||!emp.length)throw new Error("no staff list");
-EMPL=emp.map(e=>{const o={};["name","desig","section","beat","basecamp","range","division","place"].forEach(k=>o[k]=String(e[k]||"").replace(/\s+/g," ").trim());return o})}
+EMPL=OWN_AREA.filter(emp).map(e=>{const o={};["name","desig","section","beat","basecamp","range","division","place"].forEach(k=>o[k]=String(e[k]||"").replace(/\s+/g," ").trim());return o})}
 catch(e){EMPERR=true}if($("#pdlg").open)patShow()}
 /* Intensity as on the Intensity page (entire boundary): patrol km / sq km of the employee's own beat, section or range.
    The areas come from the boundary map, read when the report is first opened. PAREA: "" not read, "run", "ok", "err" */
