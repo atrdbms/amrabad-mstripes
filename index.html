@@ -267,7 +267,8 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 /* Place of working comes from column P of the M-STrIPES sheet, which reads the "Place of working" tab. */
 let PLACE=new Map();const pk=r=>r.name+"|"+r.desig,setPlaces=l=>{PLACE=new Map();l.forEach(r=>{if(r.place)PLACE.set(pk(r),r.place)})};
 const dp=r=>(r.desig?", "+r.desig:"")+(PLACE.has(pk(r))?", "+PLACE.get(pk(r)):"");
-const DR=d=>{const i=["FRO","DYRO","FSO","FBO"].indexOf((d||"").replace(/[^a-z]/gi,"").toUpperCase());return i<0?9:i};
+/* Posts in the office's cadre order, short or full names; any other post comes last. */
+const CADRE={fielddirector:0,deputydirector:1,dfo:2,districtforestofficer:2,forestdivisionalofficer:3,fdo:3,fro:4,forestrangeofficer:4,deputyrangeofficer:5,dyro:5,fso:6,forestsectionofficer:6,forestbeatofficer:7,fbo:7,abo:7,basecampwatcher:8,watcher:8,campwatcher:8,animaltracker:9,protectionwatcher:10,tigertracker:11,administrativeofficer:12,technicalofficer:13,gisanalysis:14,biologist:15,educationalofficer:16,fieldassistant:17,technicalassistant:18,seniorassistant:19,juniorassistant:20,officesubordinate:21,driver:22,sweeper:23,nightwatchmen:24},DR=d=>CADRE[String(d||'').toLowerCase().replace(/[^a-z]/g,'')]??99;
 function options(){F.forEach(([k,l])=>{const cur=val(k),u=new Map();
 const dg={};rows.forEach(r=>{if(r[k]&&m(r,[k])&&(k!="name"||!NQ()||String(r.name).toLowerCase().includes(NQ()))){u.set(r[k],r.mi||0);if(k=="name"&&r.desig&&!dg[r.name])dg[r.name]=r.desig}});
 let v=[...u.keys()];v=k=="month"?v.sort((a,b)=>u.get(a)-u.get(b)):k=="otype"?v.sort().reverse():k=="name"?v.sort((a,b)=>DR(dg[a])-DR(dg[b])||a.localeCompare(b)):k=="year"?v.sort().reverse():v.sort();
@@ -832,7 +833,7 @@ const PFL=[["year","Year"],["month","Month"],["division","Division"],["range","R
 $("#pfl").innerHTML=PFL.map(([k,l])=>`<label class="f">${l}<select id="p_${k}"></select></label>`).join("");
 const pv=k=>$("#p_"+k).value,pOffice=e=>!!e.place&&!/range/i.test(e.place),pWhere=e=>sPlace(e)||(pOffice(e)?e.place:e.range?e.range+(/range$/i.test(e.range)?"":" Range"):"");
 const pTime=r=>r.year&&r.mi?+r.year*100+r.mi:0;
-const PDES=["FDO","FRO","DyRO","FSO","FBO","Basecamp watcher"],pOrd=d=>{const i=PDES.findIndex(x=>sLet(x)==sDes(d));return i<0?PDES.length:i};
+const pOrd=DR;
 const pSort=(a,b)=>(a.division||"zz").localeCompare(b.division||"zz")||(a.range||"zz").localeCompare(b.range||"zz")||pOrd(a.desig)-pOrd(b.desig)||a.desig.localeCompare(b.desig)||a.name.localeCompare(b.name);
 const pKey=r=>{const k=sKey(r.name,r.desig),o=SOLD.get(k);return o?o.key:k};
 /* Fill the filter lists; a choice that is no longer in its list goes back to All */
