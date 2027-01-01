@@ -795,7 +795,7 @@ render();
 /* ---- Live sync with Google Sheet ---- */
 /* Only the signed-in officer's own beat, section, range or division (atr-dbms/assets/atr-guard.js) */
 const OWN_AREA=window.ATRScope||{all:true,covers:()=>true,filter:l=>l};
-const BUILD="v73 · 1 Jan 2027",SHEET_ID="1TYnTFCx0BiQYlaupeiTu2tK5TpNIPA4FTTgSgzCbVHA",GID="0",REFRESH_HOURS=24;
+const BUILD="v74 · 1 Jan 2027",SHEET_ID="1TYnTFCx0BiQYlaupeiTu2tK5TpNIPA4FTTgSgzCbVHA",GID="0",REFRESH_HOURS=24;
 const PUB_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vT_-qn3XCA-eJkPGThRZBns84mn5w7kHoFeOkAXJ4DUS04hDfHwBn1fZ-l39aXnFDKVG4xBBogIW4So/pub?output=csv";
 const SOURCES=[["published link",PUB_URL],["sheet export","https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/export?format=csv&gid="+GID],["sheet query","https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq?tqx=out:csv&headers=1&gid="+GID]].filter(s=>s[1]);
 let busy=false,loaded=false;
@@ -1000,7 +1000,7 @@ $("#x_body").innerHTML=`<table class="atab"><tbody><tr><td>Columns</td><td><b>Al
 /* XMLHttpRequest, not fetch: in the app, fetch keeps a request that failed for later and answers "ok" */
 async function xPost(body){if(!AURL)AURL=(await(await fetch("/atr-dbms/app-config.json?t="+Date.now(),{cache:"no-store"})).json()).loginApiUrl;
 const u=JSON.parse((window.ATRApp?ATRApp.moduleLogin&&ATRApp.moduleLogin():localStorage.getItem("atrDbmsUser"))||"{}")||{};if(!u.token)return{ok:false,error:window.ATRApp?"Update the ATR-DBMS app, then try again.":"Open the ATR-DBMS dashboard and verify your Gmail first."};
-return new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open("POST",AURL);x.timeout=180000;x.setRequestHeader("Content-Type","text/plain;charset=utf-8");x.onload=()=>{try{ok(JSON.parse(x.responseText))}catch(e){no(e)}};x.onerror=x.ontimeout=()=>no(new Error("net"));x.send(JSON.stringify({...body,email:u.email,token:u.token}))})}
+return new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open("POST",AURL);x.timeout=300000;x.setRequestHeader("Content-Type","text/plain;charset=utf-8");x.onload=()=>{try{ok(JSON.parse(x.responseText))}catch(e){no(e)}};x.onerror=x.ontimeout=()=>no(new Error("net"));x.send(JSON.stringify({...body,email:u.email,token:u.token}))})}
 function xOpen(){if(!alAdmin()||$("#xdlg").open)return;XUP=null;$("#x_file").value="";xSay("");xShow();$("#xdlg").showModal()}
 /* so that the same file, corrected, can be chosen again */$("#x_file").onclick=e=>{e.target.value=""};
 $("#x_file").onchange=async e=>{const f=e.target.files[0];XUP=null;xSay("");xShow();if(!f||XBUSY)return;
@@ -1010,7 +1010,7 @@ xSay("Reading the file…");await new Promise(r=>setTimeout(r,30));let s;try{s=a
 if(f!=$("#x_file").files[0])return;
 try{XUP=xBuild(s);XUP.file=f.name;if(XUP.bad.length)xSay("Stopped, nothing was added. Correct the lines shown above in Excel, save and choose the file again.",true);else xSay(XUP.rows.length?"All columns are correct. Check the figures, then press the button.":"There is no new patrol in this file. Nothing to add.")}catch(x){xSay(x.message,true)}xShow()};
 $("#x_add").onclick=async()=>{const o=XUP;if(!o||XBUSY||!o.rows.length||o.bad.length)return;XBUSY=true;$("#x_file").disabled=true;xShow();const R=o.rows,N=5000;/* one call for a month: all of it is added, or nothing */let add=0,old=0,err="";
-for(let i=0;i<R.length&&!err;i+=N){xSay("Adding… "+i.toLocaleString()+" of "+R.length.toLocaleString()+". Do not close the page.");const b={action:"patrolUpload",file:o.file,rows:R.slice(i,i+N)};
+for(let i=0;i<R.length&&!err;i+=N){xSay("Adding… "+i.toLocaleString()+" of "+R.length.toLocaleString()+". This takes 1 to 3 minutes. Do not close the page.");const b={action:"patrolUpload",file:o.file,rows:R.slice(i,i+N)};
 try{let r;try{r=await xPost(b)}catch(e){r=await xPost(b)}/* safe to repeat: what was added is found again and left out */
 if(r.ok){add+=r.added;old+=r.already}else err=/unknown action/i.test(r.error)?"The upload is not switched on yet in the login service. Nothing was added.":r.error||"Could not add."}catch(e){err="No answer. Check the internet connection and press the button again. Patrols already added are not added twice."}}
 XBUSY=false;$("#x_file").disabled=false;if(!err)XUP=null;xShow();
