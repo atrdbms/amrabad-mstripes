@@ -79,7 +79,7 @@ tbody tr:nth-child(even){background:var(--head2)}
 .hero h2{font:700 clamp(1.4rem,3.2vw,2.3rem)/1.15 "Noto Serif",serif;margin:0 0 8px}
 .hero p{margin:0 0 12px;max-width:62ch;color:#E3EEE6}
 .stats.lst{grid-template-columns:repeat(5,1fr);gap:8px}.lst .stat{padding:8px 14px}.lst .stat b{font-size:1.6rem}.ltab{min-width:1060px}.lkb{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-align:left;cursor:pointer}.lrs{display:inline-block;border-radius:10px;padding:2px 8px;font-weight:700;background:#ECECEC;color:#444}.lrs.lok{background:#DDF1E1;color:#14532D}.lrs.lno{background:#FDE0DE;color:#A51616}.lrs.lfw{background:#FFF0CC;color:#6B4A00}.ldet{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;padding:8px 0}.ldet .ltm thead th{position:static}.ldet .ltm{min-width:0;width:100%;align-self:start}@media(max-width:700px){.stats.lst{grid-template-columns:repeat(2,1fr)}.ldet{grid-template-columns:1fr}}
-.atab th,.atab td{vertical-align:top}.atab thead th{position:sticky;top:0;z-index:1}.atab input{width:20px;height:20px;margin:0}.atab small{display:block;color:#B3261E;font-weight:600;white-space:normal}#adlg .f input{display:block;width:100%;box-sizing:border-box;margin-top:4px;font:inherit;font-weight:400;padding:8px;border:1px solid var(--line);border-radius:4px;background:var(--surf);color:var(--tx)}#adlg textarea{font-weight:400!important;margin-top:4px}
+.atab th,.atab td{vertical-align:top}.atab thead th{position:sticky;top:0;z-index:1}.atab input{width:20px;height:20px;margin:0}#x_who_t th,#x_who_t td{white-space:normal;padding:7px 9px}.atab small{display:block;color:#B3261E;font-weight:600;white-space:normal}#adlg .f input{display:block;width:100%;box-sizing:border-box;margin-top:4px;font:inherit;font-weight:400;padding:8px;border:1px solid var(--line);border-radius:4px;background:var(--surf);color:var(--tx)}#adlg textarea{font-weight:400!important;margin-top:4px}
 .ptab{table-layout:fixed;min-width:860px}.ptab th,.ptab td{white-space:normal;vertical-align:top;overflow-wrap:break-word}.ptab thead th{position:sticky;top:0;z-index:1}.ptab tr.nop td{color:#B71C1C;background:#FDE7E7;font-weight:600}@media(max-width:700px){.ptab{min-width:900px;font-size:.78rem}.ptab th,.ptab td{padding:7px 6px}#pdlg .stats{grid-template-columns:repeat(3,1fr);gap:8px}#pdlg .stat{padding:8px!important}}#pdlg .stat{padding:8px 14px}#pdlg .stat b{font-size:1.6rem}#pdlg .stat.no{border-top-color:#C62828}#pdlg .stat.no b{color:#C62828}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ptab tr.nop td{color:#FF9B93;background:#3A1D1D}:root:not([data-theme="light"]) #pdlg .stat.no b{color:#FF9B93}}:root[data-theme="dark"] .ptab tr.nop td{color:#FF9B93;background:#3A1D1D}:root[data-theme="dark"] #pdlg .stat.no b{color:#FF9B93}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
@@ -222,8 +222,9 @@ footer .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-con
 <div class="seg"><button class="btn" id="a_send" disabled style="background:#B3261E;border-color:#B3261E">Send alert</button><button class="btn alt" id="a_retry" hidden>Try again</button><button class="btn alt" id="a_x" style="margin-left:auto">Close</button></div>
 </dialog>
 <dialog id="xdlg" style="background:var(--surf);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:18px;width:min(760px,96vw);max-width:none;max-height:92vh;overflow:auto">
-<h2 class="sec" style="margin-bottom:6px">Upload patrol Excel</h2><p class="note" style="margin:0 0 10px">Choose the M-STrIPES patrol details file (.xlsx). The patrols are checked first and then added to the M-STrIPES database. A patrol that is already there is never added twice.</p>
-<input type="file" id="x_file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="Patrol Excel file" style="max-width:100%">
+<h2 class="sec" style="margin-bottom:6px">Upload patrol Excel</h2><p class="note" style="margin:0 0 10px">Choose the two Excel files as M-STrIPES gives them. Name, Designation and Place of working are filled in by the username. Everything is checked first, and nothing that is already in the database is added twice.</p>
+<label class="f">1. Patrol file (patrol_details_data)<input type="file" id="x_file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:block;max-width:100%;margin-top:4px;height:auto;padding:2px 0"></label>
+<label class="f" style="margin-top:10px">2. Observation file (animal_track_sign_point)<input type="file" id="x_obs" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:block;max-width:100%;margin-top:4px;height:auto;padding:2px 0"></label>
 <div id="x_body" style="margin:12px 0"></div>
 <p id="x_msg" role="alert" style="margin:8px 0;font-weight:700;min-height:1.3em"></p>
 <div class="seg"><button class="btn" id="x_add" disabled>Add to database</button><button class="btn alt" id="x_x" style="margin-left:auto">Close</button></div>
@@ -795,7 +796,7 @@ render();
 /* ---- Live sync with Google Sheet ---- */
 /* Only the signed-in officer's own beat, section, range or division (atr-dbms/assets/atr-guard.js) */
 const OWN_AREA=window.ATRScope||{all:true,covers:()=>true,filter:l=>l};
-const BUILD="v75 · 1 Jan 2027",SHEET_ID="1TYnTFCx0BiQYlaupeiTu2tK5TpNIPA4FTTgSgzCbVHA",GID="0",REFRESH_HOURS=24;
+const BUILD="v76 · 1 Jan 2027",SHEET_ID="1TYnTFCx0BiQYlaupeiTu2tK5TpNIPA4FTTgSgzCbVHA",GID="0",REFRESH_HOURS=24;
 const PUB_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vT_-qn3XCA-eJkPGThRZBns84mn5w7kHoFeOkAXJ4DUS04hDfHwBn1fZ-l39aXnFDKVG4xBBogIW4So/pub?output=csv";
 const SOURCES=[["published link",PUB_URL],["sheet export","https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/export?format=csv&gid="+GID],["sheet query","https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq?tqx=out:csv&headers=1&gid="+GID]].filter(s=>s[1]);
 let busy=false,loaded=false;
@@ -954,13 +955,20 @@ if(location.hash=="#alert"){history.replaceState(null,"",location.pathname+locat
 /* ---- Upload patrol Excel (Admin only). The file is read and checked here; the login service of ATR-DBMS (apps-script/LoginLog.gs in atr-dbms,
    action "patrolUpload") checks that the sender is the Admin, leaves out the patrols already in the sheet and adds the others below the last row. ---- */
 const XNAME={uid:"Patrol UID",division:"Division",range:"Range",beat:"Beat",name:"Name",desig:"Designation",place:"Place of working",km:"Patrol Distance (km)",date:"Start Date"};
+const XUSER=/^user(name)?$/,XFROM=["name","desig","place"];/* a file without these three columns has the username instead */
+/* observation file: one line = one animal sign, linked to its patrol by the Patrol UID */
+const ONAME={uid:"patrol_uid",user:"username",date:"ddate",animal:"specie",sign:"signtype",age:"trackage",lon:"plong",lat:"plat"};
 const XCOL={uid:/^patrol(uid|id)$/,division:/^division$/,range:/^range$/,beat:/^beat$/,name:/^name$/,desig:/^designation$/,place:/^placeofworking$/,km:/^(patrol)?distance(inkm|km)?$/,date:/^startdate$/};
 /* spellings of the M-STrIPES export > beat names of the database */
 const XBEAT={GUVALAGUTTA:"Guvvalagutta",THUKINUTHALA:"Tunikinuthala",KAKUNITHANDA:"Kakunutithanda"};
 /* not needed, but used by the Live record check: when the patrol started and ended -> "2026-12-31 10:25" */
 const XTIME={d1:/^startdate$/,t1:/^starttime$/,d2:/^enddate$/,t2:/^endtime$/};
 const xWhen=(d,t)=>{const iso=xIso(d),s=String(t||"").trim(),m=s.match(/^(\d{1,2}):(\d{2})(:\d{2})?\s*([ap]m)?$/i);let h=-1,n=0;if(m){h=+m[1];n=+m[2];if(m[4])h=h%12+(/p/i.test(m[4])?12:0)}else if(/^\d*\.\d+(E-\d+)?$|^0$/i.test(s)){const q=Math.floor((+s%1)*1440+1e-6);h=Math.floor(q/60);n=q%60}return iso&&h>=0&&h<24&&n<60?iso+" "+pad(h)+":"+pad(n):""};
-const xk=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,""),xKeys=(name,iso,km,uid)=>[sLet(name)+"|"+iso+"|"+(+km).toFixed(3)].concat(uid?[uid+"|"+sLet(name)]:[]);
+/* "AMRABADTR_ACHAMPET", "NAGARJUNASAGAR WLM" -> the division */
+const xDiv=s=>s.replace(/^AMRABADTR_/i,"").replace(/\s+WLM$/i,"");
+const xu=s=>String(s||"").replace(/\s+/g," ").trim().toLowerCase(),oKey=(uid,lon,lat,animal,sign)=>[uid,(+lon).toFixed(5),(+lat).toFixed(5),sLet(animal),sLet(sign)].join("|");
+let XF={},XMAP=null;/* the two files read; username -> officer, kept by the login service (private) */
+const xk=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,""),xKeys=(name,iso,km,uid)=>[sLet(name)+"|"+iso+"|"+(+km).toFixed(3)].concat(uid?[/^p_/.test(uid)?uid:uid+"|"+sLet(name)]:[]);/* a new Patrol UID (p_…) belongs to one patrol; the older ids repeat */
 let XUP=null,XBUSY=false;
 async function unzip(buf){const v=new DataView(buf),dec=new TextDecoder(),F=new Map();let e=-1;for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-70000);i--)if(v.getUint32(i,true)==0x06054b50){e=i;break}if(e<0)throw new Error("zip");
 for(let i=0,n=v.getUint16(e+10,true),o=v.getUint32(e+16,true);i<n&&v.getUint32(o,true)==0x02014b50;i++){const nl=v.getUint16(o+28,true);F.set(dec.decode(new Uint8Array(buf,o+46,nl)),{m:v.getUint16(o+10,true),cs:v.getUint32(o+20,true),lo:v.getUint32(o+42,true)});o+=46+nl+v.getUint16(o+30,true)+v.getUint16(o+32,true)}
@@ -979,46 +987,94 @@ const t=new Date(Date.UTC(+y,m-1,+d));return t.getUTCMonth()==m-1&&t.getUTCDate(
 function xSpell(get,key=xk){const c=new Map();rows.forEach(r=>{const v=get(r);if(v){const k=key(v),o=c.get(k)||new Map();o.set(v,(o.get(v)||0)+1);c.set(k,o)}});return new Map([...c].map(([k,o])=>[k,[...o].sort((a,b)=>b[1]-a[1])[0][0]]))}
 function xBuild(sheets){let H=null,T={},body=null,at=0,most=0,cols=[];/* the heading line = the line with most of the nine headings */
 for(const s of sheets)for(let i=0;i<Math.min(10,s.length);i++){const h=s[i].map(x=>xk(x).toLowerCase()),I={};let n=0;for(const k in XCOL){I[k]=h.findIndex(x=>XCOL[k].test(x));if(I[k]>=0)n++}if(n>most){most=n;H=I;at=i+2;body=s.slice(i+1);cols=h;for(const k in XTIME)T[k]=h.findIndex(x=>XTIME[k].test(x))}}
-if(most<3)throw new Error("This is not the patrol details file. Nothing was added. The first line must have the headings "+Object.values(XNAME).join(", ")+".");
-const miss=Object.keys(XCOL).filter(k=>H[k]<0),twice=Object.keys(XCOL).filter(k=>cols.filter(x=>XCOL[k].test(x)).length>1),nm=l=>l.map(k=>XNAME[k]).join(", ");
+if(most<3)throw new Error("This is not the patrol details file. Nothing was added. The first line must have the headings "+"Patrol UID, Division, Range, Beat, User, Patrol Distance (km), Start Date.");
+const uc=cols.findIndex(x=>XUSER.test(x)),byUser=XFROM.every(k=>H[k]<0),need=Object.keys(XCOL).filter(k=>!byUser||!XFROM.includes(k)),nm=l=>l.map(k=>k=="user"?"User":XNAME[k]).join(", ");
+const miss=need.filter(k=>H[k]<0).concat(byUser&&uc<0?["user"]:[]),twice=need.filter(k=>cols.filter(x=>XCOL[k].test(x)).length>1).concat(byUser&&cols.filter(x=>XUSER.test(x)).length>1?["user"]:[]);
 if(miss.length)throw new Error("Stopped, nothing was added. Missing column"+(miss.length>1?"s":"")+" in this file: "+nm(miss)+". Download the file again with all columns.");
 if(twice.length)throw new Error("Stopped, nothing was added. This column is in the file twice: "+nm(twice)+".");
 const sp={division:xSpell(r=>r.division),range:xSpell(r=>r.range),beat:xSpell(r=>r.beat)},who=new Map(),emp=new Set((EMPL||[]).map(e=>sKey(e.name,e.desig))),have=new Set(),timed=new Set(),today=new Date(Date.now()+864e5).toISOString().slice(0,10);
 (EMPL||[]).forEach(e=>who.set(sKey(e.name,e.desig),e));rows.forEach(r=>{if(r.name)who.set(sKey(r.name,r.desig),r);if(r.dist>0)xKeys(r.name,xIso(r.date),r.dist,r.pid).forEach(k=>{have.add(k);if(r.t1)timed.add(k)})});
-const o={rows:[],fill:[],old:0,bad:[],people:new Set(),months:new Map(),noEmp:new Set(),noBeat:new Set(),km:0};
+const o={need:need.length+(byUser?1:0),byUser,users:new Map(),uids:new Map(),unknown:new Map(),obs:null,rows:[],fill:[],old:0,bad:[],people:new Set(),months:new Map(),noEmp:new Set(),noBeat:new Set(),km:0};
 body.forEach((c,i)=>{const g=k=>H[k]<0?"":String(c[H[k]]??"").replace(/\s+/g," ").trim();if(!c.some(x=>String(x).trim()))return;
-const uid=g("uid"),iso=xIso(g("date")),km=parseFloat(g("km").replace(/,/g,"")),beat=g("beat");let name=g("name"),desig=SDES[sLet(g("desig"))]||g("desig");
-const gap=Object.keys(XNAME).filter(k=>!g(k)),why=gap.length?nm(gap)+" empty":!/\d{6}/.test(uid)?"the Patrol UID is not correct":!iso?"the date is not readable":iso>today||iso<"2020"?"the date "+iso+" is not possible":!(km>=0&&km<=1000)?"the distance is not readable":"";
+const uid=g("uid"),iso=xIso(g("date")),km=parseFloat(g("km").replace(/,/g,"")),beat=g("beat"),user=uc<0?"":String(c[uc]??"").replace(/\s+/g," ").trim();let name=g("name"),desig=SDES[sLet(g("desig"))]||g("desig"),place=g("place");
+const gap=need.filter(k=>!g(k)).concat(byUser&&!user?["user"]:[]),why=gap.length?nm(gap)+" empty":!/\d{6}/.test(uid)?"the Patrol UID is not correct":!iso?"the date is not readable":iso>today||iso<"2020"?"the date "+iso+" is not possible":!(km>=0&&km<=1000)?"the distance is not readable":"";
 if(why){o.bad.push("line "+(at+i)+": "+why);return}
+if(byUser){const e=xOfficer(user);if(!e){o.unknown.set(xu(user),user);return}name=e.name;desig=e.desig;place=e.place}
 const s=SOLD.get(sKey(name,desig));if(s){name=s.name;desig=s.desig}const w=who.get(sKey(name,desig));if(w){name=w.name;desig=w.desig}
+if(byUser)place=PLACE.get(name+"|"+desig)||place;const dvn=sp.division.get(xk(xDiv(g("division"))))||xDiv(g("division")),rgn=sp.range.get(xk(g("range")))||g("range");
+o.uids.set(uid,{user:xu(user),division:dvn,range:rgn,name,desig,place});const U=o.users.get(xu(user))||{user,name,desig,place,n:0,s:0};o.users.set(xu(user),U);
 o.people.add(sKey(name,desig));if(EMPL&&!emp.has(sKey(name,desig)))o.noEmp.add(name+", "+desig);
 const b=sp.beat.get(xk(beat))||XBEAT[xk(beat)];if(beat&&!b)o.noBeat.add(beat);
 o.months.set(iso.slice(0,7),(o.months.get(iso.slice(0,7))||0)+1);const ks=xKeys(name,iso,km,uid);const tv=k=>T[k]<0?"":c[T[k]]??"",t1=xWhen(tv("d1"),tv("t1")),t2=xWhen(tv("d2"),tv("t2")),tm=t1&&t2&&t2>=t1?[t1,t2]:["",""],there=ks.some(k=>have.has(k));
-if(there){o.old++;if(!tm[0]||timed.has(ks[ks.length-1]))return}else{ks.forEach(k=>have.add(k));o.km+=km}ks.forEach(k=>timed.add(k));
-(there?o.fill:o.rows).push([sp.division.get(xk(g("division")))||g("division"),sp.range.get(xk(g("range")))||g("range"),name,desig,b||beat,km,iso,uid,g("place"),...tm])});return o}
+if(there){o.old++;if(!tm[0]||timed.has(ks[ks.length-1]))return}else{ks.forEach(k=>have.add(k));o.km+=km;U.n++}ks.forEach(k=>timed.add(k));
+(there?o.fill:o.rows).push([dvn,rgn,name,desig,b||beat,km,iso,uid,place,...tm])});return o}
+function xOfficer(user){const m=XMAP&&XMAP.get(xu(user)),e=m&&(EMPL||[]).find(x=>x.id==m);return e?{name:e.name,desig:e.desig,place:pWhere(e)||e.place||"Not set"}:null}
+/* the observation file, checked against the patrols of the patrol file (or of the sheet) */
+function xObs(sheets,o){const K=Object.keys(ONAME);let H=null,at=0,most=0,body=[],cols=[];
+for(const s of sheets)for(let i=0;i<Math.min(10,s.length);i++){const h=s[i].map(x=>String(x).trim().toLowerCase()),I={};let n=0;for(const k of K){I[k]=h.indexOf(ONAME[k]);if(I[k]>=0)n++}if(n>most){most=n;H=I;at=i+2;body=s.slice(i+1);cols=h}}
+if(most<3)throw new Error("The second file is not the observation file. Nothing was added. It must have the columns "+Object.values(ONAME).join(", ")+".");
+const miss=K.filter(k=>H[k]<0),twice=K.filter(k=>cols.filter(x=>x==ONAME[k]).length>1),nm=l=>l.map(k=>ONAME[k]).join(", ");
+if(miss.length)throw new Error("Stopped, nothing was added. Missing column"+(miss.length>1?"s":"")+" in the observation file: "+nm(miss)+". Download the file again with all columns.");
+if(twice.length)throw new Error("Stopped, nothing was added. This column is in the observation file twice: "+nm(twice)+".");
+const have=new Map(),pat=new Map();rows.forEach(r=>{if(!r.pid)return;if(r.dist>0){if(!pat.has(r.pid))pat.set(r.pid,r)}else if(r.animal){const k=oKey(r.pid,r.lon,r.lat,r.animal,r.sign);have.set(k,(have.get(k)||0)+1)}});
+const q={rows:[],old:0,all:0,bad:[]},today=new Date(Date.now()+864e5).toISOString().slice(0,10);
+body.forEach((c,i)=>{if(!c.some(x=>String(x).trim()))return;const g=k=>String(c[H[k]]??"").replace(/\s+/g," ").trim(),uid=g("uid"),iso=xIso(g("date")),lon=+g("lon"),lat=+g("lat"),P=o.uids.get(uid)||(/^p_/.test(uid)?pat.get(uid):null),gap=K.filter(k=>k!="age"&&!g(k));q.all++;
+const e=xOfficer(g("user"));if(!gap.length&&!e&&!(P&&P.user==xu(g("user")))){o.unknown.set(xu(g("user")),g("user"));return}
+const why=gap.length?nm(gap)+" empty":!iso||iso>today||iso<"2020"?"the date is not correct":!(lon>76&&lon<82&&lat>14&&lat<20)?"the location is not correct":!P?"its patrol is not in the patrol file":P.user!=null&&P.user!=xu(g("user"))?"the username is not the one of its patrol":"";
+if(why){q.bad.push("line "+(at+i)+": "+why);return}
+/* the same sign can be there twice in one file: only as many as the sheet has are left out */
+const k=oKey(uid,lon,lat,g("animal"),g("sign")),n=have.get(k)||0;if(n>0){have.set(k,n-1);q.old++;return}
+const U=o.users.get(xu(g("user")));if(U)U.s++;q.rows.push([P.division,P.range,P.name,P.desig,iso,lon,lat,g("animal"),g("sign"),g("age"),uid,P.place||"Not set"])});o.obs=q;return o}
 function xSay(t,bad){$("#x_msg").textContent=t;$("#x_msg").style.color=bad?"#B3261E":"#1D6B45"}
-function xShow(){const o=XUP,b=$("#x_add"),n=o?o.rows.length:0,ft=o?o.fill.length:0;b.disabled=XBUSY||!n&&!ft||o.bad.length>0;b.textContent=XBUSY?"Adding…":n&&!o.bad.length?"Add "+n.toLocaleString()+" patrols to the database":ft&&!o.bad.length?"Add the start and end times of "+ft.toLocaleString()+" patrols":"Add to database";if(!o){$("#x_body").innerHTML="";return}
-const li=(t,l)=>l.length?`<p class="note" style="margin:8px 0"><b>${t}</b> ${l.slice(0,15).map(esc).join("; ")}${l.length>15?" and "+(l.length-15)+" more":""}</p>`:"";
-$("#x_body").innerHTML=`<table class="atab"><tbody><tr><td>Columns</td><td><b>All 9 needed columns found</b></td></tr><tr><td>Month</td><td><b>${[...o.months].sort().map(([k,c])=>aMon(k)+" ("+c.toLocaleString()+" patrols)").join(", ")||"–"}</b></td></tr><tr><td>Officers</td><td><b>${o.people.size}</b></td></tr><tr><td>New patrols</td><td><b>${n.toLocaleString()}</b> (${o.km.toLocaleString("en-IN",{maximumFractionDigits:1})} km)</td></tr><tr><td>Already in the database</td><td><b>${o.old.toLocaleString()}</b> (left out)</td></tr>${ft?`<tr><td>Start and end times to add</td><td><b>${ft.toLocaleString()}</b> (to patrols already in the database)</td></tr>`:""}</tbody></table>`
-+li("Lines with an empty or wrong column ("+o.bad.length+"):",o.bad)+li("Not in the Employee Database, added as in the file:",[...o.noEmp])+li("Beat names not known in the database, added as in the file:",[...o.noBeat])}
+const xN=(n,w)=>n.toLocaleString()+" "+w+(n==1?"":"s");
+function xShow(){const o=XUP,b=$("#x_add"),q=o&&o.obs,n=o?o.rows.length:0,s=q?q.rows.length:0,ft=o?o.fill.length:0,bad=o?o.bad.length+(q?q.bad.length:0):0,ask=o?o.unknown.size:0;
+b.disabled=XBUSY||!n&&!s&&!ft||bad>0||ask>0;
+b.textContent=XBUSY?"Saving…":bad||ask||!n&&!s&&!ft?"Add to database":n||s?"Add "+[n?xN(n,"patrol"):"",s?xN(s,"observation"):""].filter(Boolean).join(" and ")+" to the database":"Add the start and end times of "+xN(ft,"patrol");if(!o){$("#x_body").innerHTML="";return}
+const li=(t,l)=>l.length?`<p class="note" style="margin:8px 0"><b>${t}</b> ${l.slice(0,15).map(esc).join("; ")}${l.length>15?" and "+(l.length-15)+" more":""}</p>`:"",tr=(a,v)=>`<tr><td>${a}</td><td>${v}</td></tr>`;
+if(ask&&!bad){/* choose the officer once; the login service remembers the username */
+const letters=x=>[...sLet(x)].sort().join(""),guess=u=>{const l=EMPL.filter(e=>sLet(e.name)==sLet(u)),m=l.length?l:EMPL.filter(e=>letters(e.name)==letters(u));return m.length==1?m[0]:null},lab=e=>e.name+", "+e.desig+(pWhere(e)?", "+pWhere(e):"")+" (ID "+e.id+")";
+$("#x_body").innerHTML=`<datalist id="x_emp">${EMPL.map(e=>`<option value="${esc(lab(e))}">`).join("")}</datalist><div class="tw" style="max-height:45vh;overflow:auto"><table class="atab" style="min-width:0"><thead><tr><th>Username in M-STrIPES</th><th>Officer in the Employee Database</th></tr></thead><tbody>${[...o.unknown.values()].map(u=>{const e=guess(u);return`<tr><td>${esc(u)}</td><td><input list="x_emp" data-u="${esc(u)}" value="${e?esc(lab(e)):""}" placeholder="Type part of the name and choose" aria-label="Officer for ${esc(u)}" style="width:100%;height:auto;box-sizing:border-box;font:inherit;padding:8px"></td></tr>`}).join("")}</tbody></table></div><button class="btn" id="x_who" style="margin-top:10px">Save these officers</button>`;return}
+const us=[...o.users.values()].sort((a,c)=>(c.n>0)-(a.n>0)||(c.s>0)-(a.s>0)||a.name.localeCompare(c.name));
+$("#x_body").innerHTML=`<table class="atab"><tbody>${tr("Columns",`<b>All ${o.need} needed columns found</b>${q?" in the patrol file, all 8 in the observation file":""}`)}${tr("Month",`<b>${[...o.months].sort().map(([k,c])=>aMon(k)+" ("+xN(c,"patrol")+")").join(", ")||"–"}</b>`)}${tr("Officers",`<b>${o.people.size}</b>${o.byUser&&!ask?" (every username has its officer)":""}`)}${tr("New patrols",`<b>${n.toLocaleString()}</b> (${o.km.toLocaleString("en-IN",{maximumFractionDigits:1})} km), ${o.old.toLocaleString()} already in the database`)}${tr("New observations",q?`<b>${s.toLocaleString()}</b>, ${q.old.toLocaleString()} already in the database`:"<b>Observation file not chosen</b>")}${ft?tr("Start and end times to add",`<b>${ft.toLocaleString()}</b> (to patrols already in the database)`):""}</tbody></table>`
++li("Patrol file, lines with an empty or wrong column ("+o.bad.length+"):",o.bad)+(q?li("Observation file, lines with an empty or wrong column ("+q.bad.length+"):",q.bad):"")+li("Not in the Employee Database, added as in the file:",[...o.noEmp])+li("Beat names not known in the database, added as in the file:",[...o.noBeat])
++(o.byUser&&!bad?`<h3 style="margin:12px 0 6px">Names filled in by username</h3><div class="tw" style="max-height:34vh;overflow:auto"><table class="atab" id="x_who_t" style="min-width:0;font-size:13px"><thead><tr><th>Username</th><th>Name</th><th>Designation</th><th>Place of working</th><th>New</th></tr></thead><tbody>${us.map(u=>`<tr><td>${esc(u.user)}</td><td>${esc(u.name)}</td><td>${esc(u.desig)}</td><td>${esc(u.place)}</td><td>${[u.n?xN(u.n,"patrol"):"",u.s?u.s+" obs.":""].filter(Boolean).join(", ")||"–"}</td></tr>`).join("")}</tbody></table></div>`:"")}
 /* XMLHttpRequest, not fetch: in the app, fetch keeps a request that failed for later and answers "ok" */
 async function xPost(body){if(!AURL)AURL=(await(await fetch("/atr-dbms/app-config.json?t="+Date.now(),{cache:"no-store"})).json()).loginApiUrl;
 const u=JSON.parse((window.ATRApp?ATRApp.moduleLogin&&ATRApp.moduleLogin():localStorage.getItem("atrDbmsUser"))||"{}")||{};if(!u.token)return{ok:false,error:window.ATRApp?"Update the ATR-DBMS app, then try again.":"Open the ATR-DBMS dashboard and verify your Gmail first."};
 return new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open("POST",AURL);x.timeout=300000;x.setRequestHeader("Content-Type","text/plain;charset=utf-8");x.onload=()=>{try{ok(JSON.parse(x.responseText))}catch(e){no(e)}};x.onerror=x.ontimeout=()=>no(new Error("net"));x.send(JSON.stringify({...body,email:u.email,token:u.token}))})}
-function xOpen(){if(!alAdmin()||$("#xdlg").open)return;XUP=null;$("#x_file").value="";xSay("");xShow();$("#xdlg").showModal()}
-/* so that the same file, corrected, can be chosen again */$("#x_file").onclick=e=>{e.target.value=""};
-$("#x_file").onchange=async e=>{const f=e.target.files[0];XUP=null;xSay("");xShow();if(!f||XBUSY)return;
+function xOpen(){if(!alAdmin()||$("#xdlg").open)return;XUP=null;XF={};XMAP=null;$("#x_file").value=$("#x_obs").value="";xSay("");xShow();$("#xdlg").showModal()}
+const xOff="The upload is not switched on yet in the login service. Nothing was added.",xErr=r=>/unknown action/i.test(r.error||"")?xOff:r.error||"Could not save.";
+/* reads the whole username list once per opening */
+async function xUsers(){if(XMAP)return;const r=await xPost({action:"patrolUsers"});if(!r.ok)throw new Error(xErr(r));XMAP=new Map(r.users.map(u=>[xu(u[0]),String(u[1])]))}
+let XRUN=0;
+async function xCheck(){const run=++XRUN;XUP=null;xShow();if(!XF.p){xSay(XF.o?"Choose the patrol file also: every observation belongs to a patrol.":"");return}
+xSay("Checking…");let o;try{o=xBuild(XF.p.s);if(o.byUser){if(!EMPL)throw new Error("The Employee Database could not be read. Close this window, press Refresh now and try again.");
+if(!XMAP){try{await xUsers()}catch(e){throw e.message=="net"?new Error("No answer. Check the internet connection and choose the file again."):e}if(run!=XRUN)return;o=xBuild(XF.p.s)}}
+if(XF.o){if(!o.byUser)throw new Error("With the observation file, choose the patrol file as M-STrIPES gives it, without added names.");xObs(XF.o.s,o)}
+o.file=[XF.p,XF.o].filter(Boolean).map(x=>x.n).join(" + ");XUP=o}catch(e){if(run!=XRUN)return;xSay(e.message,true);return}
+xShow();const bad=o.bad.length+(o.obs?o.obs.bad.length:0);
+if(bad)xSay("Stopped, nothing was added. Correct the lines shown above in Excel, save and choose the file again.",true);
+else if(o.unknown.size)xSay("Stopped: "+xN(o.unknown.size,"username")+" not known yet. Choose the officer for each and save. This is asked only once.",true);
+else if(!o.rows.length&&!o.fill.length&&!(o.obs&&o.obs.rows.length))xSay("Everything in "+(o.obs?"these files":"this file")+" is already in the database. Nothing to add.");
+else xSay("All columns are correct. Check the figures, then press the button."+(o.byUser&&!o.obs?" The observation file is not chosen: only patrols will be added.":""))}
+/* value cleared on click: the same file, corrected, can be chosen again */
+[["x_file","p"],["x_obs","o"]].forEach(([id,k])=>{const el=$("#"+id);el.onclick=()=>{el.value="";if(XF[k]){delete XF[k];xCheck()}};
+el.onchange=async()=>{const f=el.files[0];delete XF[k];XRUN++;XUP=null;xShow();if(!f||XBUSY)return;
 if(!/\.xlsx$/i.test(f.name)){xSay("Choose an Excel file that ends in .xlsx. An older .xls file: open it in Excel and save it as .xlsx.",true);return}
-if(!loaded||!EMPL&&!EMPERR){xSay("The records are still loading. Wait a moment and choose the file again.",true);e.target.value="";return}
+if(!loaded||!EMPL&&!EMPERR){xSay("The records are still loading. Wait a moment and choose the file again.",true);el.value="";return}
 xSay("Reading the file…");await new Promise(r=>setTimeout(r,30));let s;try{s=await readXlsx(await f.arrayBuffer())}catch(x){xSay("This Excel file could not be read. Open it in Excel, save it again as .xlsx and choose it again.",true);return}
-if(f!=$("#x_file").files[0])return;
-try{XUP=xBuild(s);XUP.file=f.name;if(XUP.bad.length)xSay("Stopped, nothing was added. Correct the lines shown above in Excel, save and choose the file again.",true);else xSay(XUP.rows.length||XUP.fill.length?"All columns are correct. Check the figures, then press the button.":"There is no new patrol in this file. Nothing to add.")}catch(x){xSay(x.message,true)}xShow()};
-$("#x_add").onclick=async()=>{const o=XUP;if(!o||XBUSY||!o.rows.length&&!o.fill.length||o.bad.length)return;XBUSY=true;$("#x_file").disabled=true;xShow();const R=o.rows.concat(o.fill),N=5000;/* one call for a month: all of it is added, or nothing */let add=0,old=0,err="";
-for(let i=0;i<R.length&&!err;i+=N){xSay("Adding… "+i.toLocaleString()+" of "+R.length.toLocaleString()+". This takes 1 to 3 minutes. Do not close the page.");const b={action:"patrolUpload",file:o.file,rows:R.slice(i,i+N)};
-try{let r;try{r=await xPost(b)}catch(e){r=await xPost(b)}/* safe to repeat: what was added is found again and left out */
-if(r.ok){add+=r.added;old+=r.already}else err=/unknown action/i.test(r.error)?"The upload is not switched on yet in the login service. Nothing was added.":r.error||"Could not add."}catch(e){err="No answer. Check the internet connection and press the button again. Patrols already added are not added twice."}}
-XBUSY=false;$("#x_file").disabled=false;if(!err)XUP=null;xShow();
-xSay(err?(add?add.toLocaleString()+" patrols were added, then it stopped. ":"")+err:"Done. "+(add+old).toLocaleString()+" patrols of this file are in the M-STrIPES database now"+(old?" ("+old.toLocaleString()+" of them were found there already)":"")+". This page shows them after about 5 minutes: press Refresh now.",!!err)};
+if(f!=el.files[0])return;XF[k]={s,n:f.name};xCheck()}});
+$("#x_body").onclick=async e=>{if(e.target.id!="x_who"||XBUSY)return;const l=[...$("#x_body").querySelectorAll("input[data-u]")].map(i=>[i.dataset.u,(i.value.match(/\(ID ([^()]+)\)\s*$/)||[])[1]]),no=l.filter(x=>!x[1]||!EMPL.some(m=>m.id==x[1]));
+if(no.length){xSay("Choose an officer from the list for: "+no.map(x=>x[0]).join(", ")+". A new person must first be added in the Employee Database.",true);return}
+XBUSY=true;e.target.disabled=true;e.target.textContent="Saving…";let er="";try{const r=await xPost({action:"patrolUserSave",users:l});if(!r.ok)er=xErr(r);else l.forEach(x=>XMAP.set(xu(x[0]),x[1]))}catch(x){er="No answer. Check the internet connection and press the button again."}
+XBUSY=false;if(er){e.target.disabled=false;e.target.textContent="Save these officers";xSay(er,true)}else xCheck()};
+$("#x_add").onclick=async()=>{const o=XUP;if(!o||XBUSY||$("#x_add").disabled)return;const R=o.rows.concat(o.fill),S=o.obs?o.obs.rows:[];
+/* one call for both files: all of it is added, or nothing */
+if(R.length>5000||S.length>5000){xSay("These files have more than 5,000 lines. Download one month at a time.",true);return}
+XBUSY=true;$("#x_file").disabled=$("#x_obs").disabled=true;xShow();xSay("Saving… This takes 1 to 3 minutes. Do not close the page.");let r,err="";const b={action:"patrolUpload",file:o.file,rows:R,obs:S};
+try{try{r=await xPost(b)}catch(e){r=await xPost(b)}/* safe to repeat: what was added is found again and left out */if(!r.ok)err=xErr(r);else if(S.length&&r.obsAdded===undefined)err="The patrols were saved, but the login service cannot save observations yet."}catch(e){err="No answer. Check the internet connection and press the button again. Nothing is added twice."}
+XBUSY=false;$("#x_file").disabled=$("#x_obs").disabled=false;if(!err)XUP=null;xShow();
+xSay(err||"Done. "+[o.rows.length?xN(o.rows.length,"new patrol"):"",S.length?xN(S.length,"new observation"):""].filter(Boolean).join(" and ")+(o.rows.length||S.length?" are in the M-STrIPES database now.":"The start and end times are saved.")+" This page shows them after about 5 minutes: press Refresh now.",!!err)};
 $("#x_x").onclick=()=>$("#xdlg").close();$("#xdlg").addEventListener("cancel",e=>{if(XBUSY)e.preventDefault()});
 $("#navup").hidden=!alAdmin();$("#navup").onclick=e=>{e.preventDefault();xOpen()};
 if(location.hash=="#upload"){history.replaceState(null,"",location.pathname+location.search);xOpen()}
