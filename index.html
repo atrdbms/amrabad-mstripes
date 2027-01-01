@@ -796,7 +796,7 @@ render();
 /* ---- Live sync with Google Sheet ---- */
 /* Only the signed-in officer's own beat, section, range or division (atr-dbms/assets/atr-guard.js) */
 const OWN_AREA=window.ATRScope||{all:true,covers:()=>true,filter:l=>l};
-const BUILD="v76 · 1 Jan 2027",SHEET_ID="1TYnTFCx0BiQYlaupeiTu2tK5TpNIPA4FTTgSgzCbVHA",GID="0",REFRESH_HOURS=24;
+const BUILD="v77 · 1 Jan 2027",SHEET_ID="1TYnTFCx0BiQYlaupeiTu2tK5TpNIPA4FTTgSgzCbVHA",GID="0",REFRESH_HOURS=24;
 const PUB_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vT_-qn3XCA-eJkPGThRZBns84mn5w7kHoFeOkAXJ4DUS04hDfHwBn1fZ-l39aXnFDKVG4xBBogIW4So/pub?output=csv";
 const SOURCES=[["published link",PUB_URL],["sheet export","https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/export?format=csv&gid="+GID],["sheet query","https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq?tqx=out:csv&headers=1&gid="+GID]].filter(s=>s[1]);
 let busy=false,loaded=false;
@@ -966,8 +966,9 @@ const XTIME={d1:/^startdate$/,t1:/^starttime$/,d2:/^enddate$/,t2:/^endtime$/};
 const xWhen=(d,t)=>{const iso=xIso(d),s=String(t||"").trim(),m=s.match(/^(\d{1,2}):(\d{2})(:\d{2})?\s*([ap]m)?$/i);let h=-1,n=0;if(m){h=+m[1];n=+m[2];if(m[4])h=h%12+(/p/i.test(m[4])?12:0)}else if(/^\d*\.\d+(E-\d+)?$|^0$/i.test(s)){const q=Math.floor((+s%1)*1440+1e-6);h=Math.floor(q/60);n=q%60}return iso&&h>=0&&h<24&&n<60?iso+" "+pad(h)+":"+pad(n):""};
 /* "AMRABADTR_ACHAMPET", "NAGARJUNASAGAR WLM" -> the division */
 const xDiv=s=>s.replace(/^AMRABADTR_/i,"").replace(/\s+WLM$/i,"");
-const xu=s=>String(s||"").replace(/\s+/g," ").trim().toLowerCase(),oKey=(uid,lon,lat,animal,sign)=>[uid,(+lon).toFixed(5),(+lat).toFixed(5),sLet(animal),sLet(sign)].join("|");
-let XF={},XMAP=null;/* the two files read; username -> officer, kept by the login service (private) */
+/* "Shiva" and "shiva" are two usernames of two officers: capitals count */
+const xu=s=>String(s||"").replace(/\s+/g," ").trim(),xl=s=>xu(s).toLowerCase(),oKey=(uid,lon,lat,animal,sign)=>[uid,(+lon).toFixed(5),(+lat).toFixed(5),sLet(animal),sLet(sign)].join("|");
+let XF={},XMAP=null,XSAW=new Map();/* the two files read; username -> officer, kept by the login service (private) */
 const xk=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,""),xKeys=(name,iso,km,uid)=>[sLet(name)+"|"+iso+"|"+(+km).toFixed(3)].concat(uid?[/^p_/.test(uid)?uid:uid+"|"+sLet(name)]:[]);/* a new Patrol UID (p_…) belongs to one patrol; the older ids repeat */
 let XUP=null,XBUSY=false;
 async function unzip(buf){const v=new DataView(buf),dec=new TextDecoder(),F=new Map();let e=-1;for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-70000);i--)if(v.getUint32(i,true)==0x06054b50){e=i;break}if(e<0)throw new Error("zip");
@@ -994,6 +995,7 @@ if(miss.length)throw new Error("Stopped, nothing was added. Missing column"+(mis
 if(twice.length)throw new Error("Stopped, nothing was added. This column is in the file twice: "+nm(twice)+".");
 const sp={division:xSpell(r=>r.division),range:xSpell(r=>r.range),beat:xSpell(r=>r.beat)},who=new Map(),emp=new Set((EMPL||[]).map(e=>sKey(e.name,e.desig))),have=new Set(),timed=new Set(),today=new Date(Date.now()+864e5).toISOString().slice(0,10);
 (EMPL||[]).forEach(e=>who.set(sKey(e.name,e.desig),e));rows.forEach(r=>{if(r.name)who.set(sKey(r.name,r.desig),r);if(r.dist>0)xKeys(r.name,xIso(r.date),r.dist,r.pid).forEach(k=>{have.add(k);if(r.t1)timed.add(k)})});
+XSAW=new Map();if(byUser)body.forEach(c=>{const u=xu(c[uc]);if(u)XSAW.set(xl(u),(XSAW.get(xl(u))||new Set()).add(u))});
 const o={need:need.length+(byUser?1:0),byUser,users:new Map(),uids:new Map(),unknown:new Map(),obs:null,rows:[],fill:[],old:0,bad:[],people:new Set(),months:new Map(),noEmp:new Set(),noBeat:new Set(),km:0};
 body.forEach((c,i)=>{const g=k=>H[k]<0?"":String(c[H[k]]??"").replace(/\s+/g," ").trim();if(!c.some(x=>String(x).trim()))return;
 const uid=g("uid"),iso=xIso(g("date")),km=parseFloat(g("km").replace(/,/g,"")),beat=g("beat"),user=uc<0?"":String(c[uc]??"").replace(/\s+/g," ").trim();let name=g("name"),desig=SDES[sLet(g("desig"))]||g("desig"),place=g("place");
@@ -1008,7 +1010,9 @@ const b=sp.beat.get(xk(beat))||XBEAT[xk(beat)];if(beat&&!b)o.noBeat.add(beat);
 o.months.set(iso.slice(0,7),(o.months.get(iso.slice(0,7))||0)+1);const ks=xKeys(name,iso,km,uid);const tv=k=>T[k]<0?"":c[T[k]]??"",t1=xWhen(tv("d1"),tv("t1")),t2=xWhen(tv("d2"),tv("t2")),tm=t1&&t2&&t2>=t1?[t1,t2]:["",""],there=ks.some(k=>have.has(k));
 if(there){o.old++;if(!tm[0]||timed.has(ks[ks.length-1]))return}else{ks.forEach(k=>have.add(k));o.km+=km;U.n++}ks.forEach(k=>timed.add(k));
 (there?o.fill:o.rows).push([dvn,rgn,name,desig,b||beat,km,iso,uid,place,...tm])});return o}
-function xOfficer(user){const m=XMAP&&XMAP.get(xu(user)),e=m&&(EMPL||[]).find(x=>x.id==m);return e?{name:e.name,desig:e.desig,place:pWhere(e)||e.place||"Not set"}:null}
+/* written with other capitals than in the list: taken only when nobody else has the same letters, in the list or in the file */
+function xOfficer(user){let m=XMAP&&XMAP.get(xu(user));if(XMAP&&!m){const l=[...XMAP].filter(x=>xl(x[0])==xl(user));if(new Set(l.map(x=>x[1])).size==1&&(XSAW.get(xl(user))||new Set()).size<2)m=l[0][1]}
+const e=m&&(EMPL||[]).find(x=>x.id==m);return e?{name:e.name,desig:e.desig,place:pWhere(e)||e.place||"Not set"}:null}
 /* the observation file, checked against the patrols of the patrol file (or of the sheet) */
 function xObs(sheets,o){const K=Object.keys(ONAME);let H=null,at=0,most=0,body=[],cols=[];
 for(const s of sheets)for(let i=0;i<Math.min(10,s.length);i++){const h=s[i].map(x=>String(x).trim().toLowerCase()),I={};let n=0;for(const k of K){I[k]=h.indexOf(ONAME[k]);if(I[k]>=0)n++}if(n>most){most=n;H=I;at=i+2;body=s.slice(i+1);cols=h}}
@@ -1019,12 +1023,12 @@ if(twice.length)throw new Error("Stopped, nothing was added. This column is in t
 const have=new Map(),pat=new Map();rows.forEach(r=>{if(!r.pid)return;if(r.dist>0){if(!pat.has(r.pid))pat.set(r.pid,r)}else if(r.animal){const k=oKey(r.pid,r.lon,r.lat,r.animal,r.sign);have.set(k,(have.get(k)||0)+1)}});
 const q={rows:[],old:0,all:0,bad:[]},today=new Date(Date.now()+864e5).toISOString().slice(0,10);
 body.forEach((c,i)=>{if(!c.some(x=>String(x).trim()))return;const g=k=>String(c[H[k]]??"").replace(/\s+/g," ").trim(),uid=g("uid"),iso=xIso(g("date")),lon=+g("lon"),lat=+g("lat"),P=o.uids.get(uid)||(/^p_/.test(uid)?pat.get(uid):null),gap=K.filter(k=>k!="age"&&!g(k));q.all++;
-const e=xOfficer(g("user"));if(!gap.length&&!e&&!(P&&P.user==xu(g("user")))){o.unknown.set(xu(g("user")),g("user"));return}
-const why=gap.length?nm(gap)+" empty":!iso||iso>today||iso<"2020"?"the date is not correct":!(lon>76&&lon<82&&lat>14&&lat<20)?"the location is not correct":!P?"its patrol is not in the patrol file":P.user!=null&&P.user!=xu(g("user"))?"the username is not the one of its patrol":"";
+const e=xOfficer(g("user"));if(!gap.length&&!e&&!(P&&P.user&&xl(P.user)==xl(g("user")))){o.unknown.set(xu(g("user")),g("user"));return}
+const why=gap.length?nm(gap)+" empty":!iso||iso>today||iso<"2020"?"the date is not correct":!(lon>76&&lon<82&&lat>14&&lat<20)?"the location is not correct":!P?"its patrol is not in the patrol file":P.user!=null&&xl(P.user)!=xl(g("user"))?"the username is not the one of its patrol":"";
 if(why){q.bad.push("line "+(at+i)+": "+why);return}
 /* the same sign can be there twice in one file: only as many as the sheet has are left out */
 const k=oKey(uid,lon,lat,g("animal"),g("sign")),n=have.get(k)||0;if(n>0){have.set(k,n-1);q.old++;return}
-const U=o.users.get(xu(g("user")));if(U)U.s++;q.rows.push([P.division,P.range,P.name,P.desig,iso,lon,lat,g("animal"),g("sign"),g("age"),uid,P.place||"Not set"])});o.obs=q;return o}
+const U=o.users.get(P.user);if(U)U.s++;q.rows.push([P.division,P.range,P.name,P.desig,iso,lon,lat,g("animal"),g("sign"),g("age"),uid,P.place||"Not set"])});o.obs=q;return o}
 function xSay(t,bad){$("#x_msg").textContent=t;$("#x_msg").style.color=bad?"#B3261E":"#1D6B45"}
 const xN=(n,w)=>n.toLocaleString()+" "+w+(n==1?"":"s");
 function xShow(){const o=XUP,b=$("#x_add"),q=o&&o.obs,n=o?o.rows.length:0,s=q?q.rows.length:0,ft=o?o.fill.length:0,bad=o?o.bad.length+(q?q.bad.length:0):0,ask=o?o.unknown.size:0;
